@@ -1,0 +1,167 @@
+{
+  "code": "AD-AUTH",
+  "updatedAt": "2026-11-07T08:55:43.187169Z",
+  "cases": {
+    "AD-AUTH-001": {
+      "status": "passed",
+      "durationMs": 43882,
+      "runAt": "2026-11-07T08:44:51.662472Z"
+    },
+    "AD-AUTH-002": {
+      "status": "passed",
+      "durationMs": 9597,
+      "runAt": "2026-11-07T08:45:35.548619Z"
+    },
+    "AD-AUTH-003": {
+      "status": "passed",
+      "durationMs": 8092,
+      "runAt": "2026-11-07T08:45:45.146277Z"
+    },
+    "AD-AUTH-004": {
+      "status": "passed",
+      "durationMs": 8777,
+      "runAt": "2026-11-07T08:45:53.241502Z"
+    },
+    "AD-AUTH-005": {
+      "status": "passed",
+      "durationMs": 11734,
+      "runAt": "2026-11-07T08:46:02.022023Z"
+    },
+    "AD-AUTH-006": {
+      "status": "passed",
+      "durationMs": 15868,
+      "runAt": "2026-11-07T08:53:58.976653Z"
+    },
+    "AD-AUTH-007": {
+      "status": "passed",
+      "durationMs": 9264,
+      "runAt": "2026-11-07T08:54:14.853637Z"
+    },
+    "AD-AUTH-008": {
+      "status": "passed",
+      "durationMs": 6307,
+      "runAt": "2026-11-07T08:54:24.118988Z"
+    },
+    "AD-AUTH-009": {
+      "status": "passed",
+      "durationMs": 9064,
+      "runAt": "2026-11-07T08:54:30.427200Z"
+    },
+    "AD-AUTH-010": {
+      "status": "passed",
+      "durationMs": 12324,
+      "runAt": "2026-11-07T08:46:13.757536Z"
+    },
+    "AD-AUTH-011": {
+      "status": "passed",
+      "durationMs": 11010,
+      "runAt": "2026-11-07T08:46:26.081977Z"
+    },
+    "AD-AUTH-012": {
+      "status": "passed",
+      "durationMs": 7285,
+      "runAt": "2026-11-07T08:46:37.094060Z"
+    },
+    "AD-AUTH-013": {
+      "status": "passed",
+      "durationMs": 40909,
+      "runAt": "2026-11-07T08:46:44.384466Z"
+    },
+    "AD-AUTH-014": {
+      "status": "passed",
+      "durationMs": 17447,
+      "runAt": "2026-11-07T08:47:25.294974Z"
+    },
+    "AD-AUTH-015": {
+      "status": "passed",
+      "durationMs": 35461,
+      "runAt": "2026-11-07T08:47:42.743262Z"
+    },
+    "AD-AUTH-016": {
+      "status": "passed",
+      "durationMs": 23068,
+      "runAt": "2026-11-07T08:48:18.205654Z"
+    },
+    "AD-AUTH-017": {
+      "status": "passed",
+      "durationMs": 15002,
+      "runAt": "2026-11-07T08:48:41.275195Z"
+    },
+    "AD-AUTH-018": {
+      "status": "passed",
+      "durationMs": 17543,
+      "runAt": "2026-11-07T08:48:56.279943Z"
+    },
+    "AD-AUTH-019": {
+      "status": "passed",
+      "durationMs": 37405,
+      "runAt": "2026-11-07T08:52:51.520874Z"
+    },
+    "AD-AUTH-020": {
+      "status": "passed",
+      "durationMs": 23348,
+      "runAt": "2026-11-07T08:49:19.883425Z"
+    },
+    "AD-AUTH-021": {
+      "status": "passed",
+      "durationMs": 6540,
+      "runAt": "2026-11-07T08:49:43.232036Z"
+    },
+    "AD-AUTH-022": {
+      "status": "passed",
+      "durationMs": 11929,
+      "runAt": "2026-11-07T08:49:49.773551Z"
+    },
+    "AD-AUTH-023": {
+      "status": "pending",
+      "durationMs": 2,
+      "runAt": "2026-11-07T08:52:32.297116Z",
+      "reason": "kiểm tra tay — cần đợi 15 phút để xác nhận mở khóa; phần 'báo lỗi khi bị khóa' đã được các case tốn hạn mức tự phát hiện (BLOCKED khi gặp 429)"
+    },
+    "AD-AUTH-024": {
+      "status": "passed",
+      "durationMs": 6784,
+      "runAt": "2026-11-07T08:50:01.703462Z"
+    },
+    "AD-AUTH-025": {
+      "status": "passed",
+      "durationMs": 20155,
+      "runAt": "2026-11-07T08:50:08.488829Z"
+    },
+    "AD-AUTH-026": {
+      "status": "passed",
+      "durationMs": 9694,
+      "runAt": "2026-11-07T08:54:39.492419Z"
+    },
+    "AD-AUTH-027": {
+      "status": "passed",
+      "durationMs": 17177,
+      "runAt": "2026-11-07T08:55:17.134139Z"
+    },
+    "AD-AUTH-028": {
+      "status": "passed",
+      "durationMs": 20677,
+      "runAt": "2026-11-07T08:50:28.645725Z"
+    },
+    "AD-AUTH-029": {
+      "status": "passed",
+      "durationMs": 21466,
+      "runAt": "2026-11-07T08:50:49.325413Z"
+    },
+    "AD-AUTH-030": {
+      "status": "passed",
+      "durationMs": 8873,
+      "runAt": "2026-11-07T08:55:34.313048Z"
+    },
+    "AD-AUTH-031": {
+      "status": "passed",
+      "durationMs": 47366,
+      "runAt": "2026-11-07T08:51:10.796101Z"
+    },
+    "AD-AUTH-032": {
+      "status": "passed",
+      "durationMs": 34132,
+      "runAt": "2026-11-07T08:51:58.162395Z"
+    }
+  }
+}

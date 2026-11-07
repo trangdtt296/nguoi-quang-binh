@@ -1,0 +1,336 @@
+{
+  "code": "HOME",
+  "name": "Trang chủ",
+  "version": "1.3",
+  "updatedAt": "2026-11-07",
+  "summary": "Trang mở đầu giới thiệu Quảng Bình và dẫn người đọc tới các chuyên mục: điểm đến, văn hóa, ẩm thực, tin tức, cẩm nang, góc học tập, thư viện ảnh và Fanpage.",
+  "actors": [
+    "Khách truy cập (không cần đăng nhập)"
+  ],
+  "preconditions": [],
+  "requirements": [
+    {
+      "id": "HOME-FR-01",
+      "title": "Khối mở đầu (hero)",
+      "priority": "Bắt buộc",
+      "description": "Có banner vị trí \"Đầu trang chủ\" (home_hero) đang hiện thì dùng banner đầu tiên theo thứ tự: ảnh nền (ảnh điện thoại riêng nếu có), tiêu đề, dòng phụ, nút \"Xem chi tiết\" tới liên kết của banner. Không có banner thì hiện nền tranh vẽ kèm slogan từ Cài đặt.",
+      "rules": [
+        "Chỉ lấy banner đang bật và nằm trong khoảng thời gian hiện (server lọc).",
+        "Ảnh có lớp phủ tối để chữ trắng luôn đọc được.",
+        "API banner lỗi thì quay về hero mặc định, trang chủ không hỏng.",
+        "Đổi slogan trong Quản trị → Cài đặt thì hero mặc định đổi theo."
+      ]
+    },
+    {
+      "id": "HOME-FR-02",
+      "title": "Giới thiệu quê hương",
+      "priority": "Bắt buộc",
+      "description": "Đoạn \"Một dải đất hẹp, chứa cả kỳ quan\" kèm nút \"Tìm hiểu thêm\" tới /gioi-thieu.",
+      "rules": [
+        "Có nhắc việc hợp nhất tỉnh từ 1/7/2025."
+      ]
+    },
+    {
+      "id": "HOME-FR-03",
+      "title": "Điểm đến nổi bật",
+      "priority": "Bắt buộc",
+      "description": "Tối đa 6 điểm đến có đánh dấu nổi bật, nút \"Xem tất cả\" tới /diem-den.",
+      "rules": [
+        "Chỉ hiện nội dung có trạng thái Xuất bản, thời điểm xuất bản đã tới và chưa bị xóa (server/src/utils/public-filters.ts).",
+        "Không có điểm đến nào thì hiện \"Chưa có điểm đến nào được đăng\"."
+      ]
+    },
+    {
+      "id": "HOME-FR-04",
+      "title": "Dải banner giữa trang",
+      "priority": "Nên có",
+      "description": "Có banner vị trí home_middle thì hiện một dải ảnh có tiêu đề, dòng phụ giữa khối Điểm đến và Văn hóa; có liên kết thì cả dải bấm được.",
+      "rules": []
+    },
+    {
+      "id": "HOME-FR-05",
+      "title": "Văn hóa & con người",
+      "priority": "Bắt buộc",
+      "description": "3 bài văn hóa mới nhất, bấm vào mở /van-hoa/[slug].",
+      "rules": [
+        "Không có bài thì hiện \"Chưa có bài viết văn hóa nào\"."
+      ]
+    },
+    {
+      "id": "HOME-FR-06",
+      "title": "Ẩm thực",
+      "priority": "Bắt buộc",
+      "description": "Tối đa 4 món nổi bật, nút \"Xem tất cả món\".",
+      "rules": []
+    },
+    {
+      "id": "HOME-FR-07",
+      "title": "Tin tức",
+      "priority": "Bắt buộc",
+      "description": "5 tin mới nhất: tin đầu hiện lớn kèm ngày đăng và tác giả, 4 tin còn lại dạng dòng.",
+      "rules": [
+        "Không có tin thì hiện \"Chưa có tin tức nào\"."
+      ]
+    },
+    {
+      "id": "HOME-FR-08",
+      "title": "Cẩm nang nhanh",
+      "priority": "Nên có",
+      "description": "4 ô cố định: Thời điểm nên đi, Cách di chuyển, Ở đâu, Lịch trình gợi ý; bấm vào tới /cam-nang.",
+      "rules": []
+    },
+    {
+      "id": "HOME-FR-09",
+      "title": "Góc học tập",
+      "priority": "Nên có",
+      "description": "3 khóa học đầu tiên, nút \"Xem các khóa học\".",
+      "rules": []
+    },
+    {
+      "id": "HOME-FR-10",
+      "title": "Thư viện ảnh",
+      "priority": "Nên có",
+      "description": "Ảnh lấy từ 2 album mới nhất, mỗi album 2 ảnh; bấm ảnh mở album.",
+      "rules": []
+    },
+    {
+      "id": "HOME-FR-11",
+      "title": "Fanpage",
+      "priority": "Nên có",
+      "description": "Nút \"Theo dõi Fanpage\" mở link Facebook trong tab mới (rel=noopener noreferrer), nút \"Gửi câu chuyện\" tới /lien-he.",
+      "rules": [
+        "Link Fanpage lấy từ Cài đặt (facebook_page_url)."
+      ]
+    },
+    {
+      "id": "HOME-FR-12",
+      "title": "Header và footer dùng chung",
+      "priority": "Bắt buộc",
+      "description": "Menu chính 8 mục: Điểm đến, Văn hóa, Ẩm thực, Sự kiện, Tin tức, Cẩm nang, Góc học tập, Thư viện.",
+      "rules": [
+        "Mục đang xem được gạch chân và có aria-current=\"page\".",
+        "Trên điện thoại menu gập vào nút; đổi trang thì menu tự đóng.",
+        "Tên mục không được ngắt dòng giữa chữ (whitespace-nowrap)."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [],
+  "permissions": [
+    {
+      "role": "Khách truy cập",
+      "access": "Xem toàn bộ, không cần tài khoản"
+    }
+  ],
+  "nonFunctional": [
+    "Các khối gọi API song song; một khối rỗng không làm hỏng cả trang.",
+    "Trang dựng phía server (Next.js), nội dung đọc được khi tắt JavaScript.",
+    "Hiển thị tốt ở bề ngang điện thoại 360px, không cuộn ngang.",
+    "Ảnh có văn bản thay thế (alt); ảnh thiếu thì hiện khung giữ chỗ cùng tỉ lệ.",
+    "Mọi trang có breadcrumb và thẻ tiêu đề riêng."
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/banners?position=home_hero|home_middle",
+      "desc": "Banner đang hiện theo vị trí"
+    },
+    {
+      "method": "GET",
+      "path": "/settings",
+      "desc": "Slogan, link Fanpage"
+    },
+    {
+      "method": "GET",
+      "path": "/destinations?featured=true",
+      "desc": "Điểm đến nổi bật"
+    },
+    {
+      "method": "GET",
+      "path": "/articles?type=culture|news",
+      "desc": "Bài văn hóa, tin tức"
+    },
+    {
+      "method": "GET",
+      "path": "/foods?featured=true",
+      "desc": "Món nổi bật"
+    },
+    {
+      "method": "GET",
+      "path": "/courses",
+      "desc": "Khóa học"
+    },
+    {
+      "method": "GET",
+      "path": "/albums",
+      "desc": "Album ảnh"
+    }
+  ],
+  "notes": [
+    "Đã sửa 07/11/2026: trang chủ gọi API banner. Nhiều banner home_hero thì chỉ hiện banner đầu tiên (chưa có trình chiếu tự chuyển)."
+  ],
+  "screens": [
+    {
+      "id": "HOME-SC-01",
+      "name": "Header (mọi trang công khai)",
+      "route": "/*",
+      "purpose": "Thanh trên cùng có logo và menu chính.",
+      "elements": [
+        {
+          "label": "Logo + \"NGƯỜI QUẢNG BÌNH\"",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Bấm về trang chủ"
+        },
+        {
+          "label": "Menu chính",
+          "kind": "Điều hướng",
+          "data": "web/src/lib/nav.ts",
+          "rules": "8 mục Điểm đến · Văn hóa · Ẩm thực · Sự kiện · Tin tức · Cẩm nang · Góc học tập · Thư viện; mục đang xem gạch chân, aria-current=page; không ngắt dòng giữa tên mục"
+        },
+        {
+          "label": "Nút menu (điện thoại)",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Mở/đóng menu dọc, có thêm mục Tìm kiếm; đổi trang thì tự đóng"
+        }
+      ]
+    },
+    {
+      "id": "HOME-SC-02",
+      "name": "Trang chủ",
+      "route": "/",
+      "purpose": "Giới thiệu Quảng Bình và dẫn tới các chuyên mục.",
+      "elements": [
+        {
+          "label": "Hero › Ảnh nền",
+          "kind": "Ảnh",
+          "data": "banner home_hero đầu tiên: imageUrl / mobileImageUrl",
+          "rules": "Không có banner: nền tranh vẽ SVG; có ảnh điện thoại riêng thì dùng dưới 768px; lớp phủ tối cho chữ dễ đọc"
+        },
+        {
+          "label": "Hero › Dòng nhỏ trên tiêu đề",
+          "kind": "Chữ",
+          "data": "cố định",
+          "rules": "\"Vương quốc hang động · Biển Nhật Lệ · Phong Nha — Kẻ Bàng\" (chỉ ở hero mặc định)"
+        },
+        {
+          "label": "Hero › Tiêu đề",
+          "kind": "Tiêu đề H1",
+          "data": "banner.title hoặc settings.slogan",
+          "rules": ""
+        },
+        {
+          "label": "Hero › Dòng phụ",
+          "kind": "Chữ",
+          "data": "banner.subtitle hoặc câu cố định",
+          "rules": "Ẩn khi banner không có dòng phụ"
+        },
+        {
+          "label": "Hero › Xem chi tiết",
+          "kind": "Nút",
+          "data": "banner.linkUrl",
+          "rules": "Chỉ khi banner có liên kết"
+        },
+        {
+          "label": "Hero › Khám phá điểm đến / Đọc câu chuyện",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Tới /diem-den và /van-hoa"
+        },
+        {
+          "label": "Về quê hương",
+          "kind": "Khối chữ + ảnh",
+          "data": "cố định",
+          "rules": "Tiêu đề \"Một dải đất hẹp, chứa cả kỳ quan\", đoạn giới thiệu, nút \"Tìm hiểu thêm\" → /gioi-thieu"
+        },
+        {
+          "label": "Điểm đến nổi bật",
+          "kind": "Lưới thẻ",
+          "data": "6 điểm đến isFeatured",
+          "rules": "Thẻ như danh sách Điểm đến; nút \"Xem tất cả\"; rỗng: \"Chưa có điểm đến nào được đăng\""
+        },
+        {
+          "label": "Dải banner giữa trang",
+          "kind": "Ảnh + chữ",
+          "data": "banner home_middle đầu tiên",
+          "rules": "Chỉ khi có banner; có liên kết thì cả dải bấm được"
+        },
+        {
+          "label": "Văn hóa & con người",
+          "kind": "Lưới thẻ",
+          "data": "3 bài type=culture mới nhất",
+          "rules": "Ảnh 4:3, tiêu đề, mô tả ngắn; rỗng: \"Chưa có bài viết văn hóa nào\""
+        },
+        {
+          "label": "Ẩm thực quê hương",
+          "kind": "Lưới thẻ",
+          "data": "4 món isFeatured",
+          "rules": "Nút \"Xem tất cả món\""
+        },
+        {
+          "label": "Tin tức & sự kiện",
+          "kind": "Khối tin",
+          "data": "5 bài type=news",
+          "rules": "Tin đầu: ảnh 16:9, tiêu đề, mô tả, \"ngày · tác giả\"; 4 tin sau dạng dòng; rỗng: \"Chưa có tin tức nào\""
+        },
+        {
+          "label": "Cẩm nang du lịch",
+          "kind": "4 ô",
+          "data": "cố định",
+          "rules": "Thời điểm nên đi · Cách di chuyển · Ở đâu · Lịch trình gợi ý; mỗi ô có biểu tượng, tiêu đề, mô tả, bấm tới /cam-nang"
+        },
+        {
+          "label": "Góc học tập",
+          "kind": "Lưới thẻ",
+          "data": "3 khóa đầu tiên",
+          "rules": "Thẻ như danh sách khóa học"
+        },
+        {
+          "label": "Thư viện",
+          "kind": "Lưới ảnh",
+          "data": "2 album mới nhất × 2 ảnh",
+          "rules": "alt lấy từ mô tả ảnh; bấm mở album"
+        },
+        {
+          "label": "Fanpage",
+          "kind": "Khối kêu gọi",
+          "data": "settings.facebookPageUrl",
+          "rules": "\"Theo dõi Fanpage\" mở tab mới; \"Gửi câu chuyện\" → /lien-he"
+        }
+      ]
+    },
+    {
+      "id": "HOME-SC-03",
+      "name": "Footer (mọi trang công khai)",
+      "route": "/*",
+      "purpose": "Chân trang dùng chung.",
+      "elements": [
+        {
+          "label": "Tên website, slogan, giới thiệu ngắn",
+          "kind": "Chữ",
+          "data": "settings.siteName, slogan, aboutShort",
+          "rules": ""
+        },
+        {
+          "label": "Cột Chuyên mục / Cẩm nang / Khác",
+          "kind": "Liên kết",
+          "data": "web/src/lib/nav.ts",
+          "rules": ""
+        },
+        {
+          "label": "Liên hệ",
+          "kind": "Liên kết",
+          "data": "settings.facebookPageUrl, email, hotline",
+          "rules": "Ẩn mục trống"
+        },
+        {
+          "label": "Dòng chân trang",
+          "kind": "Chữ phụ",
+          "data": "settings.footerText",
+          "rules": "Thường là dòng bản quyền"
+        }
+      ]
+    }
+  ]
+}

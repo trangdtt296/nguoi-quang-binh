@@ -1,10 +1,16 @@
 import { ButtonLink } from "@/components/ui";
+import type { Banner } from "@/lib/queries";
 
 /**
- * Hero trang chủ. Nền là tranh vẽ bằng SVG (không phải ảnh) nên tải tức thì
- * và không phụ thuộc vào việc admin đã tải ảnh bìa lên hay chưa.
+ * Hero trang chủ.
+ *
+ * Có banner vị trí "home_hero" đang bật (Quản trị → Banner) thì dùng banner
+ * đầu tiên: ảnh nền, tiêu đề, dòng phụ, nút dẫn tới liên kết của banner.
+ * Không có thì dùng nền tranh vẽ SVG kèm slogan — tải tức thì và không phụ
+ * thuộc việc admin đã tải ảnh lên hay chưa.
  */
-export function Hero({ slogan }: { slogan: string }) {
+export function Hero({ slogan, banner }: { slogan: string; banner?: Banner }) {
+  if (banner?.imageUrl) return <BannerHero banner={banner} />;
   return (
     <section className="relative overflow-hidden bg-abyss text-white">
       <svg
@@ -60,6 +66,85 @@ export function Hero({ slogan }: { slogan: string }) {
           </ButtonLink>
         </div>
       </div>
+    </section>
+  );
+}
+
+function BannerHero({ banner }: { banner: Banner }) {
+  return (
+    <section className="relative overflow-hidden bg-abyss text-white">
+      <picture>
+        {banner.mobileImageUrl ? (
+          <source media="(max-width: 767px)" srcSet={banner.mobileImageUrl} />
+        ) : null}
+        {/* eslint-disable-next-line @next/next/no-img-element -- ảnh từ Cloudinary, đã tối ưu sẵn */}
+        <img
+          src={banner.imageUrl!}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+          fetchPriority="high"
+        />
+      </picture>
+      {/* Lớp tối để chữ trắng luôn đọc được trên mọi ảnh */}
+      <div className="absolute inset-0 bg-gradient-to-r from-abyss/85 via-abyss/55 to-abyss/20" aria-hidden="true" />
+
+      <div className="container-page relative py-24 md:py-32">
+        <h1 className="max-w-[18ch] font-serif text-[40px] font-semibold leading-[1.08] tracking-[-0.015em] md:text-[62px]">
+          {banner.title}
+        </h1>
+        {banner.subtitle ? (
+          <p className="mt-5 max-w-[56ch] text-[17px] leading-relaxed text-silver md:text-[19px]">
+            {banner.subtitle}
+          </p>
+        ) : null}
+        <div className="mt-8 flex flex-wrap gap-3.5">
+          {banner.linkUrl ? (
+            <ButtonLink href={banner.linkUrl} variant="light">
+              Xem chi tiết
+            </ButtonLink>
+          ) : null}
+          <ButtonLink
+            href="/diem-den"
+            variant={banner.linkUrl ? "ghost" : "light"}
+            className={banner.linkUrl ? "border-white/45 text-white hover:border-white" : undefined}
+          >
+            Khám phá điểm đến
+          </ButtonLink>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Dải banner giữa trang chủ (vị trí "home_middle"). Có liên kết thì cả dải bấm được. */
+export function BannerStrip({ banner }: { banner: Banner }) {
+  const body = (
+    <div className="relative overflow-hidden rounded-[12px] bg-abyss text-white">
+      {banner.imageUrl ? (
+        <picture>
+          {banner.mobileImageUrl ? (
+            <source media="(max-width: 767px)" srcSet={banner.mobileImageUrl} />
+          ) : null}
+          {/* eslint-disable-next-line @next/next/no-img-element -- ảnh từ Cloudinary, đã tối ưu sẵn */}
+          <img src={banner.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+        </picture>
+      ) : null}
+      <div className="absolute inset-0 bg-gradient-to-r from-abyss/85 to-abyss/30" aria-hidden="true" />
+      <div className="relative flex min-h-[200px] flex-col justify-center gap-2 p-7 md:p-10">
+        <h2 className="max-w-[24ch] font-serif text-[26px] font-semibold leading-tight md:text-[32px]">{banner.title}</h2>
+        {banner.subtitle ? <p className="max-w-[60ch] text-[16px] leading-relaxed text-silver">{banner.subtitle}</p> : null}
+      </div>
+    </div>
+  );
+  return (
+    <section className="container-page py-10" aria-label={banner.title}>
+      {banner.linkUrl ? (
+        <a href={banner.linkUrl} className="block focus-visible:outline-offset-4">
+          {body}
+        </a>
+      ) : (
+        body
+      )}
     </section>
   );
 }

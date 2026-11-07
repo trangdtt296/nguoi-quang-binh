@@ -66,6 +66,8 @@ model User {
   role         UserRole  @default(editor)
   isActive     Boolean   @default(true) @map("is_active")
   lastLoginAt  DateTime? @map("last_login_at")
+  /// Tăng lên mỗi khi đăng xuất, khóa, xóa hoặc đổi mật khẩu: mọi token cấp trước đó mất hiệu lực.
+  tokenVersion Int       @default(0) @map("token_version")
 
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")

@@ -1,0 +1,117 @@
+{
+  "code": "SRCH",
+  "name": "Tìm kiếm",
+  "version": "1.3",
+  "updatedAt": "2026-11-07",
+  "summary": "Tìm cùng lúc trong điểm đến, bài viết, món ăn và khóa học.",
+  "actors": [
+    "Khách truy cập (không cần đăng nhập)"
+  ],
+  "preconditions": [],
+  "requirements": [
+    {
+      "id": "SRCH-FR-01",
+      "title": "Ô tìm kiếm",
+      "priority": "Bắt buộc",
+      "description": "Trang /tim-kiem có ô \"Nhập từ khóa, ví dụ: Sơn Đoòng, cháo hàu\"; từ khóa nằm trên URL (q).",
+      "rules": [
+        "Chưa nhập: \"Nhập từ khóa để bắt đầu\" kèm hướng dẫn tìm được gì.",
+        "Dưới 2 ký tự (sau khi cắt khoảng trắng): \"Từ khóa quá ngắn\" – \"Vui lòng nhập ít nhất 2 ký tự.\", không gọi API."
+      ]
+    },
+    {
+      "id": "SRCH-FR-02",
+      "title": "Kết quả theo nhóm",
+      "priority": "Bắt buộc",
+      "description": "Mỗi nhóm (Điểm đến, Bài viết, Món ăn, Khóa học) hiện tối đa 5 kết quả, có liên kết xem tất cả theo chuyên mục.",
+      "rules": [
+        "Chỉ hiện nội dung có trạng thái Xuất bản, thời điểm xuất bản đã tới và chưa bị xóa (server/src/utils/public-filters.ts).",
+        "So khớp không phân biệt hoa thường và không phân biệt dấu tiếng Việt trên tên/tiêu đề và mô tả ngắn: \"son doong\" ra \"Sơn Đoòng\", \"chao hau\" ra \"Cháo hàu\" (Postgres unaccent).",
+        "Không có kết quả: gợi ý \"Thử từ khóa ngắn hơn, hoặc duyệt theo chuyên mục.\"",
+        "Ký tự % và _ trong từ khóa được tìm đúng nguyên văn, không thành ký tự đại diện."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [
+    {
+      "when": "Từ khóa < 2 ký tự (server)",
+      "text": "Từ khóa tìm kiếm phải có ít nhất 2 ký tự"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Khách truy cập",
+      "access": "Xem toàn bộ, không cần tài khoản"
+    }
+  ],
+  "nonFunctional": [
+    "Trang dựng phía server (Next.js), nội dung đọc được khi tắt JavaScript.",
+    "Hiển thị tốt ở bề ngang điện thoại 360px, không cuộn ngang.",
+    "Ảnh có văn bản thay thế (alt); ảnh thiếu thì hiện khung giữ chỗ cùng tỉ lệ.",
+    "Mọi trang có breadcrumb và thẻ tiêu đề riêng."
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/search?q=",
+      "desc": "Tối đa 5 kết quả mỗi nhóm, kèm tổng"
+    }
+  ],
+  "notes": [
+    "Đã sửa 07/11/2026: mọi ô tìm kiếm (trang Tìm kiếm, ô tìm ở các trang danh sách công khai, danh sách quản trị, Thùng rác, thư viện media) đều tìm không dấu bằng extension unaccent."
+  ],
+  "screens": [
+    {
+      "id": "SRCH-SC-01",
+      "name": "Tìm kiếm",
+      "route": "/tim-kiem",
+      "purpose": "Tìm trên toàn trang.",
+      "elements": [
+        {
+          "label": "Breadcrumb",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Trang chủ › Tìm kiếm; mục cuối là trang hiện tại, không bấm được"
+        },
+        {
+          "label": "Ô tìm kiếm",
+          "kind": "Ô nhập",
+          "data": "q (URL)",
+          "rules": "Placeholder \"Nhập từ khóa, ví dụ: Sơn Đoòng, cháo hàu\"; tối thiểu 2 ký tự; không phân biệt hoa thường và dấu",
+          "required": true
+        },
+        {
+          "label": "Chưa nhập",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Nhập từ khóa để bắt đầu\" – \"Bạn có thể tìm tên điểm đến, món ăn, tiêu đề bài viết hoặc tên khóa học. Không cần gõ dấu.\""
+        },
+        {
+          "label": "Từ khóa quá ngắn",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Từ khóa quá ngắn\" – \"Vui lòng nhập ít nhất 2 ký tự.\""
+        },
+        {
+          "label": "Tổng số kết quả",
+          "kind": "Chữ phụ",
+          "data": "total",
+          "rules": ""
+        },
+        {
+          "label": "Nhóm Điểm đến / Bài viết / Món ăn / Khóa học",
+          "kind": "Danh sách",
+          "data": "destinations, articles, foods, courses",
+          "rules": "Tối đa 5 mục mỗi nhóm: ảnh nhỏ, tên, mô tả ngắn; ẩn nhóm rỗng; liên kết \"Xem tất cả …\" tới chuyên mục"
+        },
+        {
+          "label": "Không có kết quả",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Thử từ khóa ngắn hơn, hoặc duyệt theo chuyên mục.\""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "code": "AD-CAT",
+  "name": "Quản trị — Danh mục",
+  "version": "1.3",
+  "updatedAt": "2026-11-07",
+  "summary": "Mỗi loại nội dung có bộ danh mục riêng, dùng để phân loại và làm ô lọc ở trang danh sách.",
+  "actors": [
+    "Cộng tác viên (editor)",
+    "Quản trị viên (admin)",
+    "Quản trị cấp cao (super_admin)"
+  ],
+  "preconditions": [
+    "Đã đăng nhập khu quản trị"
+  ],
+  "requirements": [
+    {
+      "id": "AD-CAT-FR-01",
+      "title": "Danh mục theo loại",
+      "priority": "Bắt buộc",
+      "description": "Trang /admin/categories chia theo loại: bài viết, điểm đến, ẩm thực, sự kiện, văn hóa, cẩm nang, lĩnh vực học.",
+      "rules": [
+        "Danh mục đang tắt hiện nhãn \"· Đang tắt\" và không hiện ở website.",
+        "Sắp theo thứ tự rồi theo tên."
+      ]
+    },
+    {
+      "id": "AD-CAT-FR-02",
+      "title": "Thêm, sửa, xóa",
+      "priority": "Bắt buộc",
+      "description": "Thêm/sửa trong hộp thoại \"Sửa danh mục\"; xóa có xác nhận \"Xóa danh mục này?\".",
+      "rules": [
+        "Slug tự sinh từ tên, không trùng.",
+        "Thêm danh mục mới là có ngay trong ô lọc của trang danh sách tương ứng (lấy từ API)."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [
+    {
+      "when": "Bỏ trống tên",
+      "text": "Vui lòng nhập tên danh mục"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Cộng tác viên",
+      "access": "Chỉ xem (cần danh mục để chọn khi soạn bài); không thấy nút thêm/sửa/xóa; API tạo/sửa/xóa trả 403"
+    },
+    {
+      "role": "Quản trị viên trở lên",
+      "access": "Toàn quyền"
+    }
+  ],
+  "nonFunctional": [
+    "Đã sửa 07/11/2026: server chặn Cộng tác viên tạo/sửa (requireAdmin), không chỉ ẩn ở menu.",
+    "Chỉ vào được khi đã đăng nhập; mọi API quản trị kiểm tra token và vai trò ở server, ẩn nút ở giao diện chỉ là phụ.",
+    "Lỗi từ server hiện bằng thông báo nổi màu đỏ (toast) hoặc khung lỗi đỏ kèm nút \"Thử lại\"; thành công hiện toast trắng.",
+    "Ô bắt buộc có dấu * đỏ; lỗi hiện ngay dưới ô bằng chữ đỏ, viền ô đỏ.",
+    "Dùng được ở bề ngang điện thoại: sidebar gập vào nút \"Mở menu quản trị\"."
+  ],
+  "api": [
+    {
+      "method": "GET/POST",
+      "path": "/api/v1/admin/categories",
+      "desc": "Danh sách (mọi vai trò), tạo (admin trở lên)"
+    },
+    {
+      "method": "PATCH/DELETE",
+      "path": "/api/v1/admin/categories/:id",
+      "desc": "Sửa, xóa mềm (admin trở lên)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/categories?type=",
+      "desc": "Danh mục đang dùng cho website và ô lọc"
+    }
+  ],
+  "notes": [
+    "Chưa rõ xử lý khi xóa danh mục đang có nội dung gắn vào — cần chốt: chặn xóa hay để nội dung về \"Chưa phân loại\"."
+  ],
+  "screens": [
+    {
+      "id": "AD-CAT-SC-01",
+      "name": "Danh mục",
+      "route": "/admin/categories",
+      "purpose": "Danh mục theo từng loại nội dung.",
+      "elements": [
+        {
+          "label": "Tab loại danh mục",
+          "kind": "Tab",
+          "data": "type",
+          "rules": "Bài viết · Điểm đến · Ẩm thực · Sự kiện · Văn hóa · Cẩm nang · Lĩnh vực học"
+        },
+        {
+          "label": "Thêm danh mục",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Chỉ Quản trị viên trở lên"
+        },
+        {
+          "label": "Cột Tên",
+          "kind": "Cột bảng",
+          "data": "name, isActive",
+          "rules": "Danh mục tắt kèm \"· Đang tắt\""
+        },
+        {
+          "label": "Cột Đường dẫn",
+          "kind": "Cột bảng",
+          "data": "slug",
+          "rules": "Chữ đơn cách"
+        },
+        {
+          "label": "Cột Mô tả",
+          "kind": "Cột bảng",
+          "data": "description",
+          "rules": "Trống hiện —"
+        },
+        {
+          "label": "Cột thao tác",
+          "kind": "Nút biểu tượng",
+          "data": "",
+          "rules": "Sửa, Xóa — chỉ Quản trị viên trở lên; Xóa có xác nhận \"Xóa danh mục này?\""
+        },
+        {
+          "label": "Trạng thái rỗng",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Chưa có danh mục nào cho <loại>\""
+        },
+        {
+          "label": "Hộp thoại › Tên danh mục",
+          "kind": "Ô nhập",
+          "data": "name",
+          "rules": "1–50 ký tự; trống \"Vui lòng nhập tên danh mục\"",
+          "required": true
+        },
+        {
+          "label": "Hộp thoại › Đường dẫn",
+          "kind": "Ô nhập",
+          "data": "slug",
+          "rules": "Tối đa 60 ký tự; trống thì tự sinh từ tên",
+          "required": false
+        },
+        {
+          "label": "Hộp thoại › Mô tả",
+          "kind": "Ô nhập nhiều dòng",
+          "data": "description",
+          "rules": "Tối đa 200 ký tự",
+          "required": false
+        },
+        {
+          "label": "Hộp thoại › Thứ tự",
+          "kind": "Ô số",
+          "data": "sortOrder",
+          "rules": "0–9999",
+          "required": false
+        },
+        {
+          "label": "Hộp thoại › Đang dùng",
+          "kind": "Ô đánh dấu",
+          "data": "isActive",
+          "rules": "",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

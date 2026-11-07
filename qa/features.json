@@ -1,5 +1,5 @@
 {
-  "$comment": "Danh mục chức năng để kiểm thử. Mỗi chức năng có một mã; test case lưu ở qa/cases/<mã>.json, spec tự động ở qa/e2e/<mã>.spec.ts. Thêm chức năng mới thì thêm một mục ở đây.",
+  "$comment": "Danh mục chức năng để kiểm thử. Mỗi chức năng có một mã; tài liệu yêu cầu ở qa/srs/<mã>.json, test case lưu ở qa/cases/<mã>.json, spec tự động (Python) ở qa/e2e/test_<mã>.py, ví dụ AD-AUTH → test_ad_auth.py. Thêm chức năng mới thì thêm một mục ở đây.",
   "features": [
     {
       "code": "HOME",

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CalendarDays, Bus, Home as HomeIcon, Compass } from "lucide-react";
-import { Hero } from "@/components/home/hero";
+import { BannerStrip, Hero } from "@/components/home/hero";
 import { ContentImage } from "@/components/shared/content-image";
 import {
   ArticleRow,
@@ -15,6 +15,7 @@ import {
   getCourses,
   getFeaturedDestinations,
   getFeaturedFoods,
+  getBanners,
   getSiteSettings,
 } from "@/lib/queries";
 import { formatDate } from "@/lib/format";
@@ -43,7 +44,7 @@ const guideHighlights = [
 ];
 
 export default async function HomePage() {
-  const [settings, destinations, culture, news, foods, courses, albums] =
+  const [settings, destinations, culture, news, foods, courses, albums, heroBanners, middleBanners] =
     await Promise.all([
       getSiteSettings(),
       getFeaturedDestinations(6),
@@ -52,13 +53,15 @@ export default async function HomePage() {
       getFeaturedFoods(4),
       getCourses(),
       getAlbums(2),
+      getBanners("home_hero"),
+      getBanners("home_middle"),
     ]);
 
   const [leadStory, ...otherNews] = news.items;
 
   return (
     <>
-      <Hero slogan={settings.slogan} />
+      <Hero slogan={settings.slogan} banner={heroBanners[0]} />
 
       {/* Giới thiệu */}
       <section className="bg-surface-alt py-14 md:py-22">
@@ -117,6 +120,8 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      {middleBanners[0] ? <BannerStrip banner={middleBanners[0]} /> : null}
 
       {/* Văn hóa */}
       <section className="bg-abyss py-14 text-white md:py-22">

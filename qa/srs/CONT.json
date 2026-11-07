@@ -1,0 +1,197 @@
+{
+  "code": "CONT",
+  "name": "Liên hệ (form gửi tin nhắn)",
+  "version": "1.1",
+  "updatedAt": "2026-11-07",
+  "summary": "Cho người đọc gửi câu chuyện, góp ý hoặc báo nội dung sai; tin nhắn lưu vào database để quản trị đọc trong CMS.",
+  "actors": [
+    "Khách truy cập (không cần đăng nhập)"
+  ],
+  "preconditions": [],
+  "requirements": [
+    {
+      "id": "CONT-FR-01",
+      "title": "Form liên hệ",
+      "priority": "Bắt buộc",
+      "description": "Trang /lien-he có form 5 ô; ô bắt buộc đánh dấu * màu đỏ.",
+      "rules": [
+        "Kiểm tra ngay trên trình duyệt trước khi gửi, rồi server kiểm tra lại.",
+        "Lỗi hiện dưới từng ô bằng chữ đỏ, viền ô đỏ; ô nội dung có bộ đếm ký tự x / 2000.",
+        "Đang gửi thì khóa form và nút để không gửi trùng."
+      ]
+    },
+    {
+      "id": "CONT-FR-02",
+      "title": "Gửi thành công",
+      "priority": "Bắt buộc",
+      "description": "Thay form bằng thông báo đã nhận tin nhắn.",
+      "rules": [
+        "Tin nhắn lưu kèm IP người gửi, trạng thái chưa đọc.",
+        "Không gửi email (Render gói free chặn SMTP)."
+      ]
+    },
+    {
+      "id": "CONT-FR-03",
+      "title": "Gửi thất bại",
+      "priority": "Bắt buộc",
+      "description": "Hiện khung lỗi đỏ ở đầu form với câu lỗi từ server, giữ nguyên nội dung đã nhập.",
+      "rules": []
+    },
+    {
+      "id": "CONT-FR-04",
+      "title": "Giới hạn gửi",
+      "priority": "Bắt buộc",
+      "description": "Tối đa 5 tin nhắn / giờ / IP.",
+      "rules": [
+        "Vượt giới hạn: server trả 429 và web hiện câu lỗi."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [
+    {
+      "when": "Bỏ trống họ tên",
+      "text": "Vui lòng nhập họ tên"
+    },
+    {
+      "when": "Họ tên dưới 2 / trên 50 ký tự",
+      "text": "Họ tên quá ngắn / Họ tên quá dài"
+    },
+    {
+      "when": "Bỏ trống email",
+      "text": "Vui lòng nhập email"
+    },
+    {
+      "when": "Email sai định dạng",
+      "text": "Email không hợp lệ"
+    },
+    {
+      "when": "Email quá 100 ký tự",
+      "text": "Email quá dài"
+    },
+    {
+      "when": "Số điện thoại sai",
+      "text": "Số điện thoại phải có 10 chữ số, bắt đầu bằng 0"
+    },
+    {
+      "when": "Tiêu đề quá 100 ký tự",
+      "text": "Tiêu đề quá dài"
+    },
+    {
+      "when": "Bỏ trống nội dung",
+      "text": "Vui lòng nhập nội dung"
+    },
+    {
+      "when": "Nội dung dưới 10 / trên 2000 ký tự",
+      "text": "Nội dung cần ít nhất 10 ký tự / Nội dung quá dài"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Khách truy cập",
+      "access": "Xem toàn bộ, không cần tài khoản"
+    }
+  ],
+  "nonFunctional": [
+    "Không lưu nội dung form vào localStorage; tải lại trang là mất bản nháp.",
+    "Trang dựng phía server (Next.js), nội dung đọc được khi tắt JavaScript.",
+    "Hiển thị tốt ở bề ngang điện thoại 360px, không cuộn ngang.",
+    "Ảnh có văn bản thay thế (alt); ảnh thiếu thì hiện khung giữ chỗ cùng tỉ lệ.",
+    "Mọi trang có breadcrumb và thẻ tiêu đề riêng."
+  ],
+  "api": [
+    {
+      "method": "POST",
+      "path": "/contact",
+      "desc": "Lưu tin nhắn; giới hạn 5 lần / giờ / IP"
+    }
+  ],
+  "notes": [],
+  "screens": [
+    {
+      "id": "CONT-SC-01",
+      "name": "Liên hệ",
+      "route": "/lien-he",
+      "purpose": "Gửi tin nhắn cho ban biên tập.",
+      "elements": [
+        {
+          "label": "Breadcrumb",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Trang chủ › Liên hệ; mục cuối là trang hiện tại, không bấm được"
+        },
+        {
+          "label": "Tiêu đề \"Gửi tin nhắn\" và lời dẫn",
+          "kind": "Tiêu đề",
+          "data": "",
+          "rules": "\"Những ô có dấu * là bắt buộc.\" (dấu * màu đỏ)"
+        },
+        {
+          "label": "Khung lỗi gửi",
+          "kind": "Thông báo",
+          "data": "lỗi từ server",
+          "rules": "Nền hồng, chữ và biểu tượng đỏ, role=alert; giữ nguyên nội dung đã nhập"
+        },
+        {
+          "label": "Họ và tên",
+          "kind": "Ô nhập",
+          "data": "fullName",
+          "rules": "2–50 ký tự; trống \"Vui lòng nhập họ tên\"; ngắn \"Họ tên quá ngắn\"; dài \"Họ tên quá dài\"",
+          "required": true
+        },
+        {
+          "label": "Email",
+          "kind": "Ô nhập email",
+          "data": "email",
+          "rules": "Tối đa 100 ký tự; trống \"Vui lòng nhập email\"; sai \"Email không hợp lệ\"; dài \"Email quá dài\"",
+          "required": true
+        },
+        {
+          "label": "Số điện thoại",
+          "kind": "Ô nhập",
+          "data": "phone",
+          "rules": "Nhãn kèm \"(Không bắt buộc)\"; nếu nhập: 10 chữ số bắt đầu bằng 0, cho phép dấu cách/chấm, tối đa 15 ký tự; sai \"Số điện thoại phải có 10 chữ số, bắt đầu bằng 0\"",
+          "required": false
+        },
+        {
+          "label": "Tiêu đề",
+          "kind": "Ô nhập",
+          "data": "subject",
+          "rules": "Nhãn kèm \"(Không bắt buộc)\"; tối đa 100 ký tự; dài \"Tiêu đề quá dài\"",
+          "required": false
+        },
+        {
+          "label": "Nội dung",
+          "kind": "Ô nhập nhiều dòng",
+          "data": "message",
+          "rules": "10–2000 ký tự, bộ đếm \"x / 2000\"; trống \"Vui lòng nhập nội dung\"; ngắn \"Nội dung cần ít nhất 10 ký tự\"; dài \"Nội dung quá dài\"",
+          "required": true
+        },
+        {
+          "label": "Lỗi dưới ô",
+          "kind": "Chữ đỏ",
+          "data": "",
+          "rules": "Hiện dưới ô sai, viền ô đỏ, aria-invalid=true"
+        },
+        {
+          "label": "Gửi tin nhắn",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Đang gửi: khóa form và nút, biểu tượng xoay"
+        },
+        {
+          "label": "Gửi thành công",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "Thay form bằng biểu tượng dấu tích và lời cảm ơn"
+        },
+        {
+          "label": "Cách khác để liên hệ",
+          "kind": "Khối thông tin",
+          "data": "settings.facebookPageUrl, settings.email",
+          "rules": "Fanpage Facebook, Email, Địa bàn, Gửi ảnh hoặc bài viết; ẩn mục trống"
+        }
+      ]
+    }
+  ]
+}

@@ -22,8 +22,24 @@ import {
 
 export { ApiError, type PageMeta };
 
-const ACCESS_KEY = "nqb.accessToken";
-const REFRESH_KEY = "nqb.refreshToken";
+export const ACCESS_KEY = "nqb.accessToken";
+export const REFRESH_KEY = "nqb.refreshToken";
+
+/**
+ * Phát ra khi phiên đăng nhập không còn dùng được (token hỏng, hết hạn, bị thu
+ * hồi). AuthProvider nghe sự kiện này để đưa người dùng về trang đăng nhập,
+ * thay vì để màn hình quản trị đứng đó và chỉ báo lỗi tải dữ liệu.
+ */
+export const SESSION_ENDED_EVENT = "nqb:session-ended";
+
+function announceSessionEnded() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(SESSION_ENDED_EVENT));
+}
+
+/** Còn token nào trong máy không — dùng để kiểm tra lại phiên mỗi lần đổi trang. */
+export function hasStoredSession(): boolean {
+  return Boolean(tokenStore.access || tokenStore.refresh);
+}
 
 export interface AdminUser {
   id: string;
@@ -152,6 +168,13 @@ async function request<T>(
     if (fresh) return request<T>(path, { method, body, fallbackMessage }, true);
   }
 
+  // Có gửi token mà vẫn 401 (không làm mới được, hoặc tab khác đã đăng xuất):
+  // phiên đã hết, báo cho AuthProvider đưa về trang đăng nhập.
+  if (response.status === 401 && (accessToken || retried)) {
+    tokenStore.clear();
+    announceSessionEnded();
+  }
+
   return parseResponse<T>(response, fallbackMessage);
 }
 
@@ -197,6 +220,20 @@ export async function fetchCurrentUser(): Promise<AdminUser | null> {
   }
 }
 
+/**
+ * Đăng xuất: báo server thu hồi token (để refresh token cũ không dùng lại
+ * được), rồi xóa token trong máy. Không đợi server trả lời — mạng lỗi thì
+ * người dùng vẫn phải ra được khỏi khu quản trị.
+ */
 export function logout() {
+  const refreshToken = tokenStore.refresh;
+  if (refreshToken) {
+    fetch(`${API_URL}/auth/logout`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken }),
+      keepalive: true,
+    }).catch(() => undefined);
+  }
   tokenStore.clear();
 }

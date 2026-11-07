@@ -1,0 +1,112 @@
+{
+  "code": "AD-DASH",
+  "name": "Quản trị — Bảng điều khiển",
+  "version": "1.1",
+  "updatedAt": "2026-11-07",
+  "summary": "Màn hình đầu tiên sau khi đăng nhập: con số tổng quan, lượt xem gần đây và lối tắt tới nội dung mới.",
+  "actors": [
+    "Cộng tác viên (editor)",
+    "Quản trị viên (admin)",
+    "Quản trị cấp cao (super_admin)"
+  ],
+  "preconditions": [
+    "Đã đăng nhập khu quản trị"
+  ],
+  "requirements": [
+    {
+      "id": "AD-DASH-FR-01",
+      "title": "Thẻ số liệu",
+      "priority": "Bắt buộc",
+      "description": "Hiện số Bài viết, Điểm đến, Khóa học, Ảnh trong thư viện (chỉ tính bản ghi chưa xóa); bấm thẻ tới màn hình tương ứng.",
+      "rules": []
+    },
+    {
+      "id": "AD-DASH-FR-02",
+      "title": "Lượt xem 30 ngày qua",
+      "priority": "Bắt buộc",
+      "description": "Biểu đồ lượt xem theo ngày, lấy từ bảng lượt xem gộp theo ngày.",
+      "rules": [
+        "Chưa có dữ liệu: \"Chưa có dữ liệu lượt xem.\""
+      ]
+    },
+    {
+      "id": "AD-DASH-FR-03",
+      "title": "Xem nhiều nhất",
+      "priority": "Nên có",
+      "description": "5 nội dung có lượt xem cao nhất.",
+      "rules": []
+    },
+    {
+      "id": "AD-DASH-FR-04",
+      "title": "Bài viết mới nhất",
+      "priority": "Nên có",
+      "description": "5 bài mới nhất, bấm vào mở trang sửa.",
+      "rules": [
+        "Chưa có bài: \"Chưa có bài viết nào.\""
+      ]
+    },
+    {
+      "id": "AD-DASH-FR-05",
+      "title": "Tin nhắn chưa đọc",
+      "priority": "Nên có",
+      "description": "Server trả số tin nhắn liên hệ chưa đọc để nhắc quản trị viên.",
+      "rules": []
+    }
+  ],
+  "fields": [],
+  "messages": [],
+  "permissions": [
+    {
+      "role": "Mọi vai trò",
+      "access": "Xem bảng điều khiển"
+    }
+  ],
+  "nonFunctional": [
+    "Chỉ vào được khi đã đăng nhập; mọi API quản trị kiểm tra token và vai trò ở server, ẩn nút ở giao diện chỉ là phụ.",
+    "Lỗi từ server hiện bằng thông báo nổi màu đỏ (toast) hoặc khung lỗi đỏ kèm nút \"Thử lại\"; thành công hiện toast trắng.",
+    "Ô bắt buộc có dấu * đỏ; lỗi hiện ngay dưới ô bằng chữ đỏ, viền ô đỏ.",
+    "Dùng được ở bề ngang điện thoại: sidebar gập vào nút \"Mở menu quản trị\"."
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/dashboard/stats",
+      "desc": "Đếm bản ghi, lượt xem 30 ngày, top xem nhiều, bài mới"
+    }
+  ],
+  "notes": [],
+  "screens": [
+    {
+      "id": "AD-DASH-SC-01",
+      "name": "Dashboard",
+      "route": "/admin",
+      "purpose": "Tổng quan nhanh.",
+      "elements": [
+        {
+          "label": "Thẻ số liệu",
+          "kind": "Thẻ",
+          "data": "stats",
+          "rules": "Bài viết · Điểm đến · Khóa học · Ảnh trong thư viện; số dạng 1.234; bấm tới màn hình tương ứng"
+        },
+        {
+          "label": "Lượt xem 30 ngày qua",
+          "kind": "Biểu đồ cột",
+          "data": "stats.dailyViews[] {date, views}",
+          "rules": "Mỗi cột một ngày; rỗng: \"Chưa có dữ liệu lượt xem.\""
+        },
+        {
+          "label": "Xem nhiều nhất",
+          "kind": "Danh sách",
+          "data": "stats.topArticles[] {title, viewCount}",
+          "rules": "5 bài; bấm mở trang sửa"
+        },
+        {
+          "label": "Bài viết mới nhất",
+          "kind": "Bảng",
+          "data": "stats.latestArticles[] {title, category, status, publishedAt}",
+          "rules": "5 bài; cột Trạng thái dạng nhãn; rỗng: \"Chưa có bài viết nào.\""
+        }
+      ]
+    }
+  ]
+}

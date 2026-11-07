@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Gộp danh mục chức năng (features.json), test case (cases/*.json) và kết
- * quả chạy (results/*.json) thành một trang HTML tự chứa: qa/report/index.html.
+ * Gộp danh mục chức năng (features.json), tài liệu yêu cầu (srs/*.json), test
+ * case (cases/*.json) và kết quả chạy (results/*.json) thành một trang HTML tự
+ * chứa: qa/report/index.html.
  *
  * Trang nhúng sẵn dữ liệu nên mở thẳng bằng trình duyệt là xem được.
  * Đồng thời kiểm tra định dạng file test case và in cảnh báo.
@@ -92,6 +93,38 @@ function readDir(dir) {
     .map((name) => ({ name, data: readJson(join(full, name)) }));
 }
 
+/** Kiểm tra một file SRS, trả về danh sách cảnh báo. */
+function validateSrs(fileName, doc, featureCodes) {
+  const where = `srs/${fileName}`;
+  const problems = [];
+  const code = fileName.replace(/\.json$/, "");
+  if (!featureCodes.has(code)) problems.push(`${where}: mã ${code} không có trong features.json`);
+  if (doc.code !== code) problems.push(`${where}: "code" phải là ${code}`);
+  if (!doc.summary) problems.push(`${where}: thiếu "summary"`);
+  if (!Array.isArray(doc.requirements) || doc.requirements.length === 0) {
+    problems.push(`${where}: thiếu "requirements"`);
+  } else {
+    const ids = new Set();
+    for (const item of doc.requirements) {
+      if (!item.id?.startsWith(`${code}-FR-`)) problems.push(`${where}: id "${item.id}" phải bắt đầu bằng ${code}-FR-`);
+      if (ids.has(item.id)) problems.push(`${where}: trùng id ${item.id}`);
+      ids.add(item.id);
+      if (!item.title || !item.description) problems.push(`${where}: ${item.id} thiếu title hoặc description`);
+    }
+  }
+  for (const [index, screen] of (doc.screens ?? []).entries()) {
+    const label = `${where}: màn hình ${screen.id ?? index + 1}`;
+    if (!screen.id?.startsWith(`${code}-SC-`)) problems.push(`${label} — id phải bắt đầu bằng ${code}-SC-`);
+    if (!screen.name || !screen.route) problems.push(`${label} — thiếu name hoặc route`);
+    if (!Array.isArray(screen.elements) || screen.elements.length === 0) problems.push(`${label} — chưa có thành phần nào`);
+    for (const element of screen.elements ?? []) {
+      if (!element.label || !element.kind) problems.push(`${label} — thành phần thiếu label hoặc kind`);
+    }
+  }
+  if (!doc.screens?.length) problems.push(`${where}: chưa mô tả màn hình nào ("screens")`);
+  return problems;
+}
+
 /** Kiểm tra một file test case, trả về danh sách cảnh báo. */
 function validateCases(fileName, suite, featureCodes) {
   const problems = [];
@@ -134,6 +167,12 @@ export async function buildReport({ quiet = false, only } = {}) {
     cases.set(name.replace(/\.json$/, ""), data);
   }
 
+  const srs = new Map();
+  for (const { name, data } of readDir("srs")) {
+    warnings.push(...validateSrs(name, data, featureCodes));
+    srs.set(name.replace(/\.json$/, ""), data);
+  }
+
   const results = new Map();
   for (const { name, data } of readDir("results")) {
     results.set(name.replace(/\.json$/, ""), data.cases ?? {});
@@ -160,6 +199,7 @@ export async function buildReport({ quiet = false, only } = {}) {
 
     return {
       ...feature,
+      srs: srs.get(feature.code) ?? null,
       generatedAt: suite?.generatedAt ?? null,
       hasCases: Boolean(suite),
       cases: items,

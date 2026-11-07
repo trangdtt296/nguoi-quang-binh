@@ -140,7 +140,7 @@ function MediaPickerDialog({
         {errorMessage ? (
           <p
             role="alert"
-            className="mb-4 rounded-[8px] border border-line bg-surface-alt px-4 py-3 text-[14px] leading-relaxed"
+            className="mb-4 rounded-[8px] border border-danger-200 bg-danger-50 px-4 py-3 text-[14px] leading-relaxed text-danger"
           >
             {errorMessage}
           </p>

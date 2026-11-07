@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type RequestHandler } from "express";
 import type { ZodSchema } from "zod";
 import { prisma } from "../../config/prisma";
 import { ApiError, buildMeta, readPaging, sendData, serialize } from "../../utils/api";
@@ -31,6 +31,11 @@ interface CrudOptions {
   /** Bảng có cột authorId — dùng để giới hạn quyền sửa của editor. */
   hasAuthor?: boolean;
   include?: Record<string, unknown>;
+  /**
+   * Chỉ admin trở lên được tạo/sửa (banner, danh mục). Mặc định mọi vai trò
+   * đều tạo được và editor sửa được nội dung của chính mình.
+   */
+  adminOnlyWrite?: boolean;
 }
 
 /**
@@ -64,7 +69,7 @@ export function crudRouter(options: CrudOptions): Router {
         deletedAt: trash === "true" ? { not: null } : null,
         ...(options.hasStatus && status ? { status } : {}),
         ...(category ? { category: { slug: category } } : {}),
-        ...(searchOn(options.searchFields, q) ?? {}),
+        ...((await searchOn(options.model, options.searchFields as never, q)) ?? {}),
       };
 
       const [items, total] = await Promise.all([
@@ -99,7 +104,12 @@ export function crudRouter(options: CrudOptions): Router {
   });
 
   /* Tạo mới */
-  router.post("/", validate(options.createSchema), async (req, res, next) => {
+  // Đọc thì ai đăng nhập cũng được (editor cần danh mục để chọn khi soạn bài);
+  // ghi thì tùy bảng.
+  const allowAll: RequestHandler = (_req, _res, next) => next();
+  const writeGuard: RequestHandler = options.adminOnlyWrite ? requireAdmin : allowAll;
+
+  router.post("/", writeGuard, validate(options.createSchema), async (req, res, next) => {
     try {
       const user = req.user!;
       const body = { ...(req.body as Record<string, unknown>) };
@@ -121,7 +131,7 @@ export function crudRouter(options: CrudOptions): Router {
   });
 
   /* Sửa */
-  router.patch("/:id", validate(options.updateSchema), async (req, res, next) => {
+  router.patch("/:id", writeGuard, validate(options.updateSchema), async (req, res, next) => {
     try {
       const user = req.user!;
       const existing = await delegate.findFirst({ where: { id: req.params.id } });

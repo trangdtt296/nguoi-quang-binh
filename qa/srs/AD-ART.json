@@ -1,0 +1,356 @@
+{
+  "code": "AD-ART",
+  "name": "Quản trị — Bài viết",
+  "version": "1.3",
+  "updatedAt": "2026-11-07",
+  "summary": "Soạn và quản lý bài Tin tức, Văn hóa, Cẩm nang. Bài học của Góc học tập quản lý ở mục Khóa học.",
+  "actors": [
+    "Cộng tác viên (editor)",
+    "Quản trị viên (admin)",
+    "Quản trị cấp cao (super_admin)"
+  ],
+  "preconditions": [
+    "Đã đăng nhập khu quản trị"
+  ],
+  "requirements": [
+    {
+      "id": "AD-ART-FR-01",
+      "title": "Danh sách bài viết",
+      "priority": "Bắt buộc",
+      "description": "Trang /admin/articles liệt kê bài viết còn hoạt động (chưa xóa).",
+      "rules": [
+        "Tìm kiếm theo tên/tiêu đề, lọc theo trạng thái, phân trang 20 dòng. Tìm theo từ khóa không phân biệt hoa thường và dấu tiếng Việt (\"son doong\" khớp \"Sơn Đoòng\").",
+        "Nút Sửa và nút \"Chuyển vào thùng rác\" ở mỗi dòng; nút xóa chỉ hiện với Quản trị viên trở lên.",
+        "Xóa có hộp xác nhận \"Chuyển vào thùng rác?\"; xóa là xóa mềm, khôi phục được ở Thùng rác.",
+        "Không có kết quả: \"Thử bỏ bớt bộ lọc, hoặc thêm nội dung mới.\"",
+        "Lọc thêm theo loại bài: Tin tức, Văn hóa, Cẩm nang.",
+        "Cột: tiêu đề (kèm nhãn Nổi bật), loại bài, chuyên mục, trạng thái, ngày đăng, lượt xem."
+      ]
+    },
+    {
+      "id": "AD-ART-FR-02",
+      "title": "Thêm và sửa bài viết",
+      "priority": "Bắt buộc",
+      "description": "Trang /admin/articles/new và /admin/articles/[id]/edit dùng chung một form, chia tab Nội dung / SEO / Xuất bản.",
+      "rules": [
+        "Chuyên mục chỉ hiện danh mục thuộc loại bài đang chọn.",
+        "Đường dẫn (slug) tự sinh từ tên/tiêu đề, bỏ dấu; trùng thì server tự thêm hậu tố để không trùng.",
+        "Tab SEO: Tiêu đề SEO (tối đa 70 ký tự), Mô tả SEO (tối đa 160 ký tự) kèm bản xem trước kiểu kết quả Google.",
+        "Lưu thành công: toast \"Đã lưu thay đổi\"; ô có lỗi nằm ở tab khác thì tự chuyển sang tab đó.",
+        "Ảnh bìa: tải lên JPG, PNG, WebP tối đa 8 MB hoặc chọn từ thư viện media."
+      ]
+    },
+    {
+      "id": "AD-ART-FR-03",
+      "title": "Trạng thái và lịch xuất bản",
+      "priority": "Bắt buộc",
+      "description": "Tab Xuất bản chọn trạng thái, thời điểm xuất bản và \"Bài nổi bật\".",
+      "rules": [
+        "Trạng thái: Bản nháp (chỉ trong CMS), Xuất bản (hiện trên website), Lên lịch (tự hiện khi tới Thời điểm xuất bản), Lưu trữ (ẩn khỏi website).",
+        "Chuyển sang Xuất bản mà để trống Thời điểm xuất bản thì server đặt bằng thời điểm bấm lưu.",
+        "Chọn Lên lịch mà chưa chọn thời điểm: \"Chọn thời điểm xuất bản khi đặt lịch\".",
+        "Cộng tác viên gửi trạng thái Xuất bản thì server tự hạ về Bản nháp (cần quản trị viên duyệt)."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [
+    {
+      "when": "Bỏ trống tiêu đề",
+      "text": "Vui lòng nhập tiêu đề"
+    },
+    {
+      "when": "Tiêu đề dưới 3 ký tự",
+      "text": "Tiêu đề quá ngắn"
+    },
+    {
+      "when": "Vượt độ dài",
+      "text": "Tối đa <n> ký tự"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Cộng tác viên",
+      "access": "Xem tất cả; tạo mới; chỉ sửa nội dung do mình tạo; chọn Xuất bản sẽ bị server hạ về Bản nháp; không xóa được"
+    },
+    {
+      "role": "Quản trị viên",
+      "access": "Toàn quyền: tạo, sửa mọi nội dung, xuất bản, chuyển vào thùng rác"
+    },
+    {
+      "role": "Quản trị cấp cao",
+      "access": "Như Quản trị viên"
+    }
+  ],
+  "nonFunctional": [
+    "Chỉ vào được khi đã đăng nhập; mọi API quản trị kiểm tra token và vai trò ở server, ẩn nút ở giao diện chỉ là phụ.",
+    "Lỗi từ server hiện bằng thông báo nổi màu đỏ (toast) hoặc khung lỗi đỏ kèm nút \"Thử lại\"; thành công hiện toast trắng.",
+    "Ô bắt buộc có dấu * đỏ; lỗi hiện ngay dưới ô bằng chữ đỏ, viền ô đỏ.",
+    "Dùng được ở bề ngang điện thoại: sidebar gập vào nút \"Mở menu quản trị\"."
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/articles",
+      "desc": "Danh sách: q, status, category, trash, page, limit (mặc định 20)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/articles/:id",
+      "desc": "Chi tiết"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/articles",
+      "desc": "Tạo mới (mọi vai trò)"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/articles/:id",
+      "desc": "Sửa (editor chỉ sửa nội dung của mình)"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/articles/:id",
+      "desc": "Xóa mềm (admin trở lên)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/articles/:id/restore",
+      "desc": "Khôi phục (admin trở lên)"
+    }
+  ],
+  "notes": [],
+  "screens": [
+    {
+      "id": "AD-ART-SC-01",
+      "name": "Danh sách bài viết",
+      "route": "/admin/articles",
+      "purpose": "Tìm, lọc và quản lý bài viết.",
+      "elements": [
+        {
+          "label": "Tiêu đề trang và mô tả",
+          "kind": "Tiêu đề",
+          "data": "cố định",
+          "rules": ""
+        },
+        {
+          "label": "Soạn bài mới",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Mở trang tạo mới"
+        },
+        {
+          "label": "Ô tìm kiếm",
+          "kind": "Ô nhập",
+          "data": "q",
+          "rules": "Placeholder \"Tìm theo tiêu đề\"; không phân biệt hoa thường và dấu",
+          "required": false
+        },
+        {
+          "label": "Lọc loại bài",
+          "kind": "Ô chọn",
+          "data": "type",
+          "rules": "Tất cả loại bài / Tin tức / Văn hóa / Cẩm nang",
+          "required": false
+        },
+        {
+          "label": "Lọc chuyên mục",
+          "kind": "Ô chọn",
+          "data": "category",
+          "rules": "Danh mục từ API",
+          "required": false
+        },
+        {
+          "label": "Lọc trạng thái",
+          "kind": "Ô chọn",
+          "data": "status",
+          "rules": "Tất cả trạng thái / Bản nháp / Xuất bản / Lên lịch / Lưu trữ",
+          "required": false
+        },
+        {
+          "label": "Cột Tiêu đề",
+          "kind": "Cột bảng",
+          "data": "title, isFeatured",
+          "rules": "Bấm mở trang sửa; bài nổi bật kèm \"· Nổi bật\""
+        },
+        {
+          "label": "Cột Loại",
+          "kind": "Cột bảng",
+          "data": "type",
+          "rules": "Tin tức / Văn hóa / Cẩm nang"
+        },
+        {
+          "label": "Cột Chuyên mục",
+          "kind": "Cột bảng",
+          "data": "category.name",
+          "rules": "Trống hiện —"
+        },
+        {
+          "label": "Cột Trạng thái",
+          "kind": "Cột bảng",
+          "data": "status",
+          "rules": "Nhãn: Bản nháp / Xuất bản / Lên lịch / Lưu trữ"
+        },
+        {
+          "label": "Cột Ngày đăng",
+          "kind": "Cột bảng",
+          "data": "publishedAt",
+          "rules": "dd/mm/yyyy theo giờ Việt Nam; trống hiện —"
+        },
+        {
+          "label": "Cột Lượt xem",
+          "kind": "Cột bảng",
+          "data": "viewCount",
+          "rules": "Định dạng 1.234; 0 hiện —"
+        },
+        {
+          "label": "Cột thao tác",
+          "kind": "Nút biểu tượng",
+          "data": "",
+          "rules": "Sửa (mọi vai trò); Chuyển vào thùng rác (chỉ Quản trị viên trở lên)"
+        },
+        {
+          "label": "Phân trang",
+          "kind": "Điều hướng",
+          "data": "meta",
+          "rules": "20 dòng mỗi trang; \"N bài\""
+        },
+        {
+          "label": "Trạng thái rỗng",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Thử bỏ bớt bộ lọc, hoặc thêm nội dung mới.\""
+        }
+      ]
+    },
+    {
+      "id": "AD-ART-SC-02",
+      "name": "Thêm / sửa bài viết",
+      "route": "/admin/articles/new · /admin/articles/[id]/edit",
+      "purpose": "Form soạn bài viết, chia tab: Nội dung · SEO · Xuất bản.",
+      "elements": [
+        {
+          "label": "Quay lại danh sách",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": ""
+        },
+        {
+          "label": "Tiêu đề trang",
+          "kind": "Tiêu đề",
+          "data": "",
+          "rules": "\"Thêm bài viết\" khi tạo, tên bản ghi khi sửa"
+        },
+        {
+          "label": "Xem trên website",
+          "kind": "Liên kết",
+          "data": "slug",
+          "rules": "Chỉ khi sửa; mở trang công khai trong tab mới"
+        },
+        {
+          "label": "Tạo bài viết / Lưu thay đổi",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Đổi thành \"Đang lưu\" kèm biểu tượng xoay khi đang gửi; lưu xong toast \"Đã lưu thay đổi\""
+        },
+        {
+          "label": "Thanh tab",
+          "kind": "Tab",
+          "data": "",
+          "rules": "Nội dung · SEO · Xuất bản; tab có ô lỗi được tự chuyển tới khi lưu"
+        },
+        {
+          "label": "Tiêu đề",
+          "kind": "Ô nhập",
+          "data": "title",
+          "rules": "3–150 ký tự; trống \"Vui lòng nhập tiêu đề\"; ngắn \"Tiêu đề quá ngắn\"",
+          "required": true
+        },
+        {
+          "label": "Loại bài",
+          "kind": "Ô chọn",
+          "data": "type",
+          "rules": "Tin tức / Văn hóa / Cẩm nang",
+          "required": true
+        },
+        {
+          "label": "Chuyên mục",
+          "kind": "Ô chọn",
+          "data": "categoryId",
+          "rules": "Danh mục cùng loại lấy từ API; mặc định \"Chưa phân loại\"",
+          "required": false
+        },
+        {
+          "label": "Mô tả ngắn",
+          "kind": "Ô nhập nhiều dòng",
+          "data": "excerpt",
+          "rules": "Tối đa 300 ký tự",
+          "required": false
+        },
+        {
+          "label": "Nội dung",
+          "kind": "Trình soạn thảo",
+          "data": "contentHtml",
+          "rules": "Đoạn văn, tiêu đề, in đậm/nghiêng, danh sách, liên kết, chèn ảnh",
+          "required": false
+        },
+        {
+          "label": "Từ khóa",
+          "kind": "Ô nhập nhãn",
+          "data": "tags[]",
+          "rules": "Enter để thêm; tối đa 10 từ khóa, mỗi từ 30 ký tự",
+          "required": false
+        },
+        {
+          "label": "Tab Xuất bản › Bài nổi bật",
+          "kind": "Ô đánh dấu",
+          "data": "isFeatured",
+          "rules": "\"Được ưu tiên hiện ở trang chủ và đầu danh sách.\"",
+          "required": false
+        },
+        {
+          "label": "Ảnh bìa",
+          "kind": "Ảnh / tải lên",
+          "data": "coverImageUrl",
+          "rules": "Kéo thả hoặc chọn file JPG, PNG, WebP ≤ 8 MB, hoặc chọn từ thư viện; đang tải hiện \"Đang tải ảnh lên…\"",
+          "required": false
+        },
+        {
+          "label": "Tab SEO › Tiêu đề SEO",
+          "kind": "Ô nhập",
+          "data": "seoTitle",
+          "rules": "Tối đa 70 ký tự; trống thì dùng tên/tiêu đề",
+          "required": false
+        },
+        {
+          "label": "Tab SEO › Mô tả SEO",
+          "kind": "Ô nhập nhiều dòng",
+          "data": "seoDescription",
+          "rules": "Tối đa 160 ký tự",
+          "required": false
+        },
+        {
+          "label": "Tab SEO › Xem trước Google",
+          "kind": "Khung xem trước",
+          "data": "seoTitle, seoDescription, slug",
+          "rules": "Hiện đường dẫn nguoiquangbinh.vn/…, tiêu đề, mô tả như kết quả tìm kiếm"
+        },
+        {
+          "label": "Tab Xuất bản › Trạng thái",
+          "kind": "Ô chọn",
+          "data": "status",
+          "rules": "Bản nháp — chỉ mình thấy / Xuất bản — hiện trên website / Lên lịch — tự hiện khi tới giờ / Lưu trữ — ẩn khỏi website",
+          "required": true
+        },
+        {
+          "label": "Tab Xuất bản › Thời điểm xuất bản",
+          "kind": "Ô ngày giờ",
+          "data": "publishedAt",
+          "rules": "Trống thì lấy lúc bấm Xuất bản; bắt buộc khi Lên lịch",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

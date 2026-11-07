@@ -1,0 +1,158 @@
+{
+  "code": "AD-SET",
+  "name": "Quản trị — Cài đặt website",
+  "version": "1.1",
+  "updatedAt": "2026-11-07",
+  "summary": "Thông tin dùng chung cho cả website; sửa ở đây là đổi trên mọi trang.",
+  "actors": [
+    "Cộng tác viên (editor)",
+    "Quản trị viên (admin)",
+    "Quản trị cấp cao (super_admin)"
+  ],
+  "preconditions": [
+    "Đã đăng nhập khu quản trị"
+  ],
+  "requirements": [
+    {
+      "id": "AD-SET-FR-01",
+      "title": "Xem và sửa cấu hình",
+      "priority": "Bắt buộc",
+      "description": "Form các khóa cấu hình, lưu một lần; thành công: \"Đã lưu cấu hình\".",
+      "rules": [
+        "Khóa không có trong form hiện ở phần \"Khóa khác\".",
+        "Website đọc cấu hình qua GET /settings."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [],
+  "permissions": [
+    {
+      "role": "Cộng tác viên, Quản trị viên",
+      "access": "Không thấy mục Cài đặt; API sửa trả 403"
+    },
+    {
+      "role": "Quản trị cấp cao",
+      "access": "Xem, sửa"
+    }
+  ],
+  "nonFunctional": [
+    "Chỉ vào được khi đã đăng nhập; mọi API quản trị kiểm tra token và vai trò ở server, ẩn nút ở giao diện chỉ là phụ.",
+    "Lỗi từ server hiện bằng thông báo nổi màu đỏ (toast) hoặc khung lỗi đỏ kèm nút \"Thử lại\"; thành công hiện toast trắng.",
+    "Ô bắt buộc có dấu * đỏ; lỗi hiện ngay dưới ô bằng chữ đỏ, viền ô đỏ.",
+    "Dùng được ở bề ngang điện thoại: sidebar gập vào nút \"Mở menu quản trị\"."
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/settings",
+      "desc": "Đọc cấu hình"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/settings",
+      "desc": "Ghi cấu hình (super_admin); khóa tối đa 100 ký tự"
+    }
+  ],
+  "notes": [
+    "Server nhận mọi khóa (z.record) mà không kiểm tra định dạng URL/email — kiểm tra hiện chỉ ở trình duyệt."
+  ],
+  "screens": [
+    {
+      "id": "AD-SET-SC-01",
+      "name": "Cài đặt",
+      "route": "/admin/settings",
+      "purpose": "Cấu hình dùng chung cho website.",
+      "elements": [
+        {
+          "label": "Mô tả",
+          "kind": "Chữ phụ",
+          "data": "cố định",
+          "rules": "\"Những thông tin dùng chung cho cả website. Sửa ở đây là đổi trên mọi trang.\""
+        },
+        {
+          "label": "Tên website",
+          "kind": "Ô nhập",
+          "data": "site_name",
+          "rules": "\"Hiện ở tiêu đề trình duyệt và khi chia sẻ liên kết.\"",
+          "required": true
+        },
+        {
+          "label": "Slogan",
+          "kind": "Ô nhập",
+          "data": "slogan",
+          "rules": "\"Câu định vị dưới tên website.\"",
+          "required": false
+        },
+        {
+          "label": "Giới thiệu ngắn",
+          "kind": "Ô nhập nhiều dòng",
+          "data": "about_short",
+          "rules": "\"Một đoạn ở chân trang và trang Giới thiệu.\"",
+          "required": false
+        },
+        {
+          "label": "Dòng chân trang",
+          "kind": "Ô nhập",
+          "data": "footer_text",
+          "rules": "\"Thường là dòng bản quyền.\"",
+          "required": false
+        },
+        {
+          "label": "Email liên hệ",
+          "kind": "Ô nhập email",
+          "data": "email",
+          "rules": "\"Để trống nếu không muốn công khai.\"",
+          "required": false
+        },
+        {
+          "label": "Số điện thoại",
+          "kind": "Ô nhập",
+          "data": "hotline",
+          "rules": "\"Để trống nếu chưa có.\"",
+          "required": false
+        },
+        {
+          "label": "Địa chỉ",
+          "kind": "Ô nhập",
+          "data": "address",
+          "rules": "\"Để trống nếu không có địa chỉ cố định.\"",
+          "required": false
+        },
+        {
+          "label": "Fanpage Facebook",
+          "kind": "Ô nhập URL",
+          "data": "facebook_page_url",
+          "rules": "\"Liên kết đầy đủ, dạng https://www.facebook.com/…\"",
+          "required": false
+        },
+        {
+          "label": "Kênh YouTube / TikTok",
+          "kind": "Ô nhập URL",
+          "data": "youtube_url, tiktok_url",
+          "rules": "\"Để trống nếu chưa có kênh.\"",
+          "required": false
+        },
+        {
+          "label": "Mô tả SEO mặc định",
+          "kind": "Ô nhập nhiều dòng",
+          "data": "default_seo_description",
+          "rules": "\"Dùng cho những trang chưa có mô tả riêng. Nên khoảng 150 ký tự.\"",
+          "required": false
+        },
+        {
+          "label": "Khóa khác",
+          "kind": "Danh sách",
+          "data": "các khóa không có trong form",
+          "rules": "Chỉ hiện khi có"
+        },
+        {
+          "label": "Lưu",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Thành công: \"Đã lưu cấu hình\""
+        }
+      ]
+    }
+  ]
+}

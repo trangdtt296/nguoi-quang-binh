@@ -70,7 +70,7 @@ export default function LoginPage() {
           {errors.root?.message ? (
             <div
               role="alert"
-              className="flex items-start gap-3 rounded-[8px] border border-line bg-surface-alt px-4 py-3"
+              className="flex items-start gap-3 rounded-[8px] border border-danger-200 bg-danger-50 px-4 py-3 text-danger"
             >
               <AlertCircle size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
               <p className="text-[14px] leading-relaxed">{errors.root.message}</p>

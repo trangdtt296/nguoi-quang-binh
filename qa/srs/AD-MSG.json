@@ -1,0 +1,137 @@
+{
+  "code": "AD-MSG",
+  "name": "Quản trị — Tin nhắn liên hệ",
+  "version": "1.1",
+  "updatedAt": "2026-11-07",
+  "summary": "Đọc và đánh dấu tin nhắn người đọc gửi từ trang Liên hệ.",
+  "actors": [
+    "Cộng tác viên (editor)",
+    "Quản trị viên (admin)",
+    "Quản trị cấp cao (super_admin)"
+  ],
+  "preconditions": [
+    "Đã đăng nhập khu quản trị"
+  ],
+  "requirements": [
+    {
+      "id": "AD-MSG-FR-01",
+      "title": "Danh sách tin nhắn",
+      "priority": "Bắt buộc",
+      "description": "Liệt kê tin mới nhất trước, tin chưa đọc nổi bật hơn; lọc chỉ tin chưa đọc; phân trang 20.",
+      "rules": [
+        "Mỗi tin hiện họ tên, email, số điện thoại, tiêu đề, nội dung, thời điểm gửi.",
+        "Chưa có tin: \"Tin nhắn gửi từ trang Liên hệ sẽ hiện ở đây.\""
+      ]
+    },
+    {
+      "id": "AD-MSG-FR-02",
+      "title": "Đánh dấu đã đọc / chưa đọc",
+      "priority": "Bắt buộc",
+      "description": "Đổi trạng thái ngay trên giao diện, lỗi thì hoàn lại và báo lỗi.",
+      "rules": [
+        "Số tin chưa đọc cập nhật theo."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [],
+  "permissions": [
+    {
+      "role": "Cộng tác viên",
+      "access": "Không thấy mục Tin nhắn, API trả 403"
+    },
+    {
+      "role": "Quản trị viên trở lên",
+      "access": "Xem, đánh dấu"
+    }
+  ],
+  "nonFunctional": [
+    "Chỉ vào được khi đã đăng nhập; mọi API quản trị kiểm tra token và vai trò ở server, ẩn nút ở giao diện chỉ là phụ.",
+    "Lỗi từ server hiện bằng thông báo nổi màu đỏ (toast) hoặc khung lỗi đỏ kèm nút \"Thử lại\"; thành công hiện toast trắng.",
+    "Ô bắt buộc có dấu * đỏ; lỗi hiện ngay dưới ô bằng chữ đỏ, viền ô đỏ.",
+    "Dùng được ở bề ngang điện thoại: sidebar gập vào nút \"Mở menu quản trị\"."
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/contact-messages",
+      "desc": "unread=true chỉ lấy chưa đọc; trả kèm tổng chưa đọc"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/contact-messages/:id",
+      "desc": "{ isRead }"
+    }
+  ],
+  "notes": [],
+  "screens": [
+    {
+      "id": "AD-MSG-SC-01",
+      "name": "Tin nhắn liên hệ",
+      "route": "/admin/messages",
+      "purpose": "Đọc tin nhắn từ trang Liên hệ.",
+      "elements": [
+        {
+          "label": "Số tin chưa đọc",
+          "kind": "Chữ",
+          "data": "unread",
+          "rules": "\"N tin chưa đọc.\" (in đậm) hoặc \"Không có tin chưa đọc.\""
+        },
+        {
+          "label": "Chỉ tin chưa đọc / Xem tất cả",
+          "kind": "Nút chuyển",
+          "data": "unread=true",
+          "rules": "Bấm để lọc chỉ tin chưa đọc, bấm lần nữa để xem tất cả"
+        },
+        {
+          "label": "Thẻ tin › Tiêu đề",
+          "kind": "Chữ đậm",
+          "data": "subject",
+          "rules": "Trống thì hiện \"Không có tiêu đề\""
+        },
+        {
+          "label": "Thẻ tin › Người gửi",
+          "kind": "Chữ",
+          "data": "fullName, email, phone",
+          "rules": "Email và số điện thoại chọn được để chép"
+        },
+        {
+          "label": "Thẻ tin › Thời điểm gửi",
+          "kind": "Chữ phụ",
+          "data": "createdAt",
+          "rules": "dd/mm/yyyy hh:mm"
+        },
+        {
+          "label": "Thẻ tin › Nội dung",
+          "kind": "Chữ",
+          "data": "message",
+          "rules": "Giữ xuống dòng"
+        },
+        {
+          "label": "Thẻ tin › Viền nổi bật",
+          "kind": "Kiểu hiển thị",
+          "data": "isRead",
+          "rules": "Tin chưa đọc viền đậm hơn"
+        },
+        {
+          "label": "Đánh dấu đã đọc / chưa đọc",
+          "kind": "Nút",
+          "data": "isRead",
+          "rules": "Đổi ngay trên giao diện; lỗi thì hoàn lại và báo lỗi"
+        },
+        {
+          "label": "Trạng thái rỗng",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Tin nhắn gửi từ trang Liên hệ sẽ hiện ở đây.\""
+        },
+        {
+          "label": "Phân trang",
+          "kind": "Điều hướng",
+          "data": "meta.page, meta.totalPages",
+          "rules": "Ẩn khi chỉ có 1 trang; nút trang trước/sau và số trang; giữ nguyên bộ lọc trên URL"
+        }
+      ]
+    }
+  ]
+}

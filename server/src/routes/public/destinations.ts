@@ -29,7 +29,7 @@ destinationsRouter.get("/", async (req, res, next) => {
       ...(category ? { category: { slug: category } } : {}),
       ...(region ? { region } : {}),
       ...(featured === "true" ? { isFeatured: true } : {}),
-      ...(searchOn(["name", "summary"], q) ?? {}),
+      ...((await searchOn("destination", ["name", "summary"], q)) ?? {}),
     };
 
     const orderBy =

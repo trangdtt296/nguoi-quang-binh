@@ -4,16 +4,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-  /* Bố cục: dải tổng kết trên cùng, cột chức năng dính bên trái, sổ case bên phải. */
+  /* Bố cục: sidebar chức năng dính bên trái (mỗi chức năng mở ra 2 mục: SRS, test case), vùng tài liệu bên phải. */
   :root {
-    /* Màu nền theo hệ đen · than chì · bạc của website */
+    /* Hệ đen · than chì · bạc của website; màu trạng thái dịu cho hợp tông xám */
     --paper: #f4f6f7;
     --sheet: #ffffff;
     --sheet-alt: #eef1f3;
     --rule: #dde2e6;
     --ink: #14181c;
     --graphite: #5e6a73;
-    /* Màu trạng thái — dịu để hợp tông xám */
+    --rail: #14181c;
+    --rail-ink: #e6eaed;
+    --rail-muted: #8d99a2;
+    --rail-hover: #222a30;
+    --rail-active: #2b3339;
     --passed: #2f7d4f;  --passed-wash: #e2f1e8;
     --failed: #b8433a;  --failed-wash: #f8e5e2;
     --blocked: #9a6b1c; --blocked-wash: #f6ecd9;
@@ -28,6 +32,7 @@
     :root:not([data-theme="light"]) {
       --paper: #0e1214; --sheet: #161b1e; --sheet-alt: #1d2327; --rule: #2a3237;
       --ink: #e6eaed; --graphite: #9aa6ae;
+      --rail: #0a0d0f; --rail-ink: #e6eaed; --rail-muted: #7f8b93; --rail-hover: #161b1e; --rail-active: #1f262b;
       --passed: #5fbf86;  --passed-wash: #173023;
       --failed: #ec7d73;  --failed-wash: #3a1d1a;
       --blocked: #d9a656; --blocked-wash: #33270f;
@@ -39,6 +44,7 @@
   :root[data-theme="dark"] {
     --paper: #0e1214; --sheet: #161b1e; --sheet-alt: #1d2327; --rule: #2a3237;
     --ink: #e6eaed; --graphite: #9aa6ae;
+    --rail: #0a0d0f; --rail-ink: #e6eaed; --rail-muted: #7f8b93; --rail-hover: #161b1e; --rail-active: #1f262b;
     --passed: #5fbf86;  --passed-wash: #173023;
     --failed: #ec7d73;  --failed-wash: #3a1d1a;
     --blocked: #d9a656; --blocked-wash: #33270f;
@@ -55,82 +61,188 @@
     font: 14px/1.55 var(--font-body);
     -webkit-font-smoothing: antialiased;
   }
-  .wrap {
-    max-width: 1320px;
-    margin-inline: auto;
-    padding-block: 24px 40px;
-    padding-left: max(16px, env(safe-area-inset-left, 0px));
-    padding-right: max(16px, env(safe-area-inset-right, 0px));
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
   .mono { font-family: var(--font-mono); font-size: 12.5px; }
   .muted { color: var(--graphite); }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  a { color: inherit; text-underline-offset: 3px; }
 
-  /* Đầu trang */
-  .masthead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; }
-  h1 { margin: 0; font: 600 26px/1.2 var(--font-display); text-wrap: balance; }
+  /* ---------- Khung hai cột ---------- */
+  .app { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; }
+  @media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); min-height: 0; } }
+
+  /* ---------- Sidebar ---------- */
+  .rail {
+    background: var(--rail); color: var(--rail-ink);
+    position: sticky; top: env(safe-area-inset-top, 0px); height: 100vh; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 4px;
+    padding-block: 22px 28px;
+    padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: 14px;
+  }
+  .rail :focus-visible { outline-color: var(--rail-ink); }
+  @media (max-width: 900px) {
+    .rail { position: static; height: auto; padding-block: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  }
+  .brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px 14px; }
+  .brand .eyebrow { color: var(--rail-muted); }
+  .brand h1 { margin: 2px 0 0; font: 600 21px/1.2 var(--font-display); }
+  .brand .stamp { margin-top: 4px; font-size: 12px; color: var(--rail-muted); }
+  .nav-toggle {
+    display: none; min-height: 40px; padding: 0 12px; border-radius: 8px;
+    border: 1px solid var(--rail-active); background: none; color: var(--rail-ink); font: inherit; font-weight: 600; cursor: pointer;
+  }
+  @media (max-width: 900px) {
+    .nav-toggle { display: inline-flex; align-items: center; }
+    .rail.closed .nav-body { display: none; }
+  }
+  .nav-body { display: flex; flex-direction: column; gap: 2px; }
+  .rail-search {
+    margin: 0 4px 8px; min-height: 36px; padding: 6px 10px; font: inherit; font-size: 13px;
+    color: var(--rail-ink); background: var(--rail-hover); border: 1px solid var(--rail-active); border-radius: 7px;
+  }
+  .rail-search::placeholder { color: var(--rail-muted); }
+  .group { padding: 16px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--rail-muted); }
+  .item {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px;
+    padding: 8px 10px; border-radius: 7px; text-decoration: none; color: var(--rail-ink);
+  }
+  .item:hover { background: var(--rail-hover); }
+  .item[aria-current="true"] { background: var(--rail-active); }
+  .item .code { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+  .item .name { grid-column: 1 / -1; font-size: 12.5px; color: var(--rail-muted); line-height: 1.35; }
+  .item[aria-current="true"] .name { color: var(--rail-ink); }
+  .item .home { font-weight: 600; font-size: 13.5px; }
+  .mini { font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--rail-muted); white-space: nowrap; }
+  .mini.warn { color: var(--failed); }
+  .sub { display: flex; flex-direction: column; gap: 1px; margin: 2px 0 8px 10px; padding-left: 10px; border-left: 1px solid var(--rail-active); }
+  .sub a {
+    display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 6px;
+    font-size: 13px; text-decoration: none; color: var(--rail-muted);
+  }
+  .sub a:hover { background: var(--rail-hover); color: var(--rail-ink); }
+  .sub a[aria-current="page"] { background: var(--rail-ink); color: var(--rail); font-weight: 600; }
+  .sub a .n { font-variant-numeric: tabular-nums; }
+
+  /* ---------- Vùng nội dung ---------- */
+  .main {
+    min-width: 0; display: flex; flex-direction: column; gap: 18px;
+    padding-block: 26px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  @media (min-width: 901px) { .main { padding-left: 32px; padding-right: max(32px, env(safe-area-inset-right, 0px)); } }
+  .inner { width: 100%; max-width: 1080px; display: flex; flex-direction: column; gap: 18px; }
   .eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--graphite); }
-  .stamp { font-size: 13px; color: var(--graphite); }
+  .page-head { display: flex; flex-direction: column; gap: 8px; }
+  .page-head h2 { margin: 0; font: 600 27px/1.2 var(--font-display); text-wrap: balance; }
+  .lede { margin: 0; max-width: 72ch; font-size: 15px; color: var(--graphite); }
+  .routes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 1px 8px; border-radius: 4px; background: var(--sheet-alt); color: var(--graphite); }
 
-  /* Tổng kết */
+  .switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 9px; background: var(--sheet-alt); align-self: flex-start; flex-wrap: wrap; }
+  .switch a { padding: 7px 14px; border-radius: 6px; font-weight: 600; font-size: 13.5px; text-decoration: none; color: var(--graphite); }
+  .switch a[aria-current="page"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 2px rgba(13,17,20,.12); }
+  .switch .n { font-weight: 400; color: var(--graphite); margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+  .sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; min-width: 0; }
+
+  /* Tổng kết trạng thái */
   .tally { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
-  @media (max-width: 900px) { .tally { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 1100px) { .tally { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .tile {
     display: flex; flex-direction: column; gap: 2px; text-align: left;
     background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px;
-    padding: 12px 14px; color: inherit; font: inherit; cursor: pointer;
+    padding: 12px 14px; color: inherit; font: inherit;
   }
-  .tile:hover { border-color: var(--graphite); }
+  button.tile { cursor: pointer; }
+  button.tile:hover { border-color: var(--graphite); }
   .tile[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
   .tile .n { font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .tile .l { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--graphite); }
   .tile .pct { margin-left: auto; font-variant-numeric: tabular-nums; }
   .swatch { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
-
-  .meter { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--notRun-wash); }
+  .meter { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--notRun-wash); min-width: 60px; }
   .meter span { height: 100%; }
 
-  /* Hai cột */
-  .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 18px; align-items: start; }
-  @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  /* Bảng dùng chung */
+  .table-wrap { overflow-x: auto; }
+  table.grid { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .grid th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--graphite); padding: 9px 14px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  .grid td { padding: 9px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .grid tr:last-child td { border-bottom: 0; }
+  .grid td.nowrap { white-space: nowrap; }
+  .grid .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .grid tbody tr.link { cursor: pointer; }
+  .grid tbody tr.link:hover { background: var(--sheet-alt); }
+  .yes { color: var(--passed); font-weight: 600; }
+  .no { color: var(--graphite); }
 
-  nav {
-    position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px);
-    max-height: calc(100vh - 24px); overflow: auto;
-    background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 6px;
+  /* ---------- SRS ---------- */
+  .doc { display: flex; flex-direction: column; }
+  .doc-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 14px 20px; border-bottom: 1px solid var(--rule); font-size: 13px; color: var(--graphite); }
+  .doc-meta b { color: var(--ink); font-weight: 600; }
+  .sec { padding: 20px; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .sec:last-child { border-bottom: 0; }
+  .sec h3 { margin: 0; font-size: 16px; font-weight: 600; display: flex; align-items: baseline; gap: 10px; }
+  .sec h3 .count { font-size: 12.5px; font-weight: 400; color: var(--graphite); }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 700px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .sec ul, .sec ol { margin: 0; padding-left: 20px; max-width: 78ch; }
+  .sec li + li { margin-top: 4px; }
+  h4 { margin: 0 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--graphite); }
+
+  .reqs { display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  .req { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 4px 16px; padding: 14px 16px; border-bottom: 1px solid var(--rule); }
+  .req:last-child { border-bottom: 0; }
+  .req .rid { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .req .body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .req .title { font-weight: 600; font-size: 14.5px; }
+  .req .desc { margin: 0; max-width: 78ch; }
+  .req ul { font-size: 13.5px; color: var(--graphite); }
+  @media (max-width: 620px) { .req { grid-template-columns: minmax(0, 1fr); } .req .rid { flex-direction: row; align-items: center; } }
+  .prio-tag { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--rule); color: var(--graphite); white-space: nowrap; }
+  .prio-tag.must { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+  .req-tag { display: inline-block; padding: 0 6px; border-radius: 4px; background: var(--sheet-alt); color: var(--graphite); font-size: 11px; }
+  .screens { display: flex; flex-direction: column; gap: 10px; }
+  .screen { border: 1px solid var(--rule); border-radius: 8px; min-width: 0; }
+  .screen > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 16px; cursor: pointer; list-style: none; }
+  .screen > summary::-webkit-details-marker { display: none; }
+  .screen > summary::before { content: "▸"; color: var(--graphite); }
+  .screen[open] > summary::before { content: "▾"; }
+  .screen[open] > summary { border-bottom: 1px solid var(--rule); }
+  .screen .sname { font-weight: 600; font-size: 14.5px; }
+  .screen .purpose { flex-basis: 100%; padding-left: 18px; font-size: 13px; color: var(--graphite); }
+  .screen .count { margin-left: auto; font-size: 12.5px; color: var(--graphite); }
+  .elements td:first-child { color: var(--graphite); font-variant-numeric: tabular-nums; width: 1%; }
+  .elements .el-name { font-weight: 600; min-width: 160px; }
+  .elements .kind { white-space: nowrap; color: var(--graphite); font-size: 12.5px; }
+  .elements .data { font-family: var(--font-mono); font-size: 12px; color: var(--graphite); min-width: 120px; }
+  .req-star { color: var(--failed); font-weight: 700; }
+  /* Màn hình hẹp: mỗi thành phần thành một thẻ xếp dọc thay vì bảng cuộn ngang */
+  @media (max-width: 700px) {
+    table.elements, .elements tbody, .elements tr, .elements td { display: block; }
+    .elements thead { display: none; }
+    .elements tr { padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+    .elements tr:last-child { border-bottom: 0; }
+    .grid.elements td { border: 0; padding: 2px 0; }
+    .elements td:first-child { display: none; }
+    .elements td:empty { display: none; }
+    .elements td[data-label]::before { content: attr(data-label) ": "; font-family: var(--font-body); font-size: 12px; font-weight: 600; color: var(--graphite); }
   }
-  @media (max-width: 860px) { nav { position: static; max-height: 360px; } }
-  .group { padding: 12px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--graphite); }
-  .feat {
-    display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left;
-    border: 0; background: none; color: inherit; font: inherit; padding: 8px 10px; border-radius: 7px; cursor: pointer;
-  }
-  .feat:hover { background: var(--sheet-alt); }
-  .feat[aria-current="true"] { background: var(--sheet-alt); }
-  .feat[aria-current="true"] .code { text-decoration: underline; text-underline-offset: 3px; }
-  .feat .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .feat .count { font-size: 12px; color: var(--graphite); font-variant-numeric: tabular-nums; }
-  .feat .name { font-size: 12.5px; color: var(--graphite); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .feat .meter { height: 4px; }
+  .screen-tools { display: flex; gap: 8px; }
+  .link-btn { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; color: var(--graphite); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .msg { font-family: var(--font-body); }
+  .msg q { quotes: "“" "”"; }
+  .issues { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .issues li { padding: 10px 12px; border-radius: 7px; background: var(--blocked-wash); color: var(--ink); max-width: 86ch; }
+  .issues li + li { margin-top: 0; }
 
-  /* Sổ case */
-  .sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; min-width: 0; }
-  .sheet-head { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border-bottom: 1px solid var(--rule); }
-  .sheet-head h2 { margin: 0; font-size: 18px; font-weight: 600; text-wrap: balance; }
-  .routes { display: flex; flex-wrap: wrap; gap: 6px; }
-  .route { padding: 1px 8px; border-radius: 4px; background: var(--sheet-alt); color: var(--graphite); }
-  .callout { padding: 9px 12px; border-radius: 7px; background: var(--sheet-alt); font-size: 13.5px; max-width: 75ch; }
-
+  /* ---------- Test case ---------- */
+  .callout { padding: 9px 12px; border-radius: 7px; background: var(--sheet-alt); font-size: 13.5px; max-width: 78ch; }
   .filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px; border-bottom: 1px solid var(--rule); }
   .filters input, .filters select {
     min-height: 36px; padding: 6px 10px; font: inherit; color: var(--ink);
     background: var(--sheet); border: 1px solid var(--rule); border-radius: 7px;
   }
   .filters input { flex: 1 1 240px; }
-
   .case { border-bottom: 1px solid var(--rule); }
   .case:last-child { border-bottom: 0; }
   .case summary {
@@ -151,19 +263,14 @@
   }
   .detail { display: grid; gap: 14px; padding: 4px 20px 18px 136px; }
   @media (max-width: 620px) { .detail { padding-left: 20px; } }
-  .detail h4 { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--graphite); }
   .detail ol, .detail ul { margin: 0; padding-left: 20px; max-width: 75ch; }
   .detail li + li { margin-top: 3px; }
   pre.error {
     margin: 0; padding: 10px 12px; border-radius: 7px; max-height: 280px; overflow: auto;
     white-space: pre-wrap; word-break: break-word; background: var(--failed-wash); color: var(--ink);
   }
-  /* Thiết kế test và độ phủ */
   .design { border-bottom: 1px solid var(--rule); }
-  .design > summary {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
-    padding: 12px 20px; cursor: pointer; list-style: none; font-weight: 600;
-  }
+  .design > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 20px; cursor: pointer; list-style: none; font-weight: 600; }
   .design > summary::-webkit-details-marker { display: none; }
   .design > summary::before { content: "▸"; color: var(--graphite); }
   .design[open] > summary::before { content: "▾"; }
@@ -173,36 +280,33 @@
   .tech h3 { margin: 0; font-size: 13.5px; font-weight: 600; }
   .tech h3 .mono { color: var(--graphite); font-weight: 400; }
   .tech .note { font-size: 13px; color: var(--graphite); max-width: 75ch; }
-  .trace-wrap { overflow-x: auto; }
-  table.trace { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .trace th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--graphite); padding: 6px 10px; border-bottom: 1px solid var(--rule); }
-  .trace td { padding: 6px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
-  .trace td:first-child { white-space: nowrap; }
   .trace .gap { color: var(--failed); font-weight: 600; }
-  .trace .kind { color: var(--graphite); white-space: nowrap; }
   .tech-tag { display: inline-block; padding: 0 6px; margin-right: 4px; border-radius: 4px; background: var(--sheet-alt); font-size: 11.5px; font-family: var(--font-mono); color: var(--graphite); }
-  .feat .cov { font-size: 11.5px; color: var(--graphite); font-variant-numeric: tabular-nums; }
 
   .empty { padding: 44px 20px; text-align: center; color: var(--graphite); }
   .empty code { padding: 2px 6px; border-radius: 4px; background: var(--sheet-alt); color: var(--ink); }
-  a { color: inherit; text-underline-offset: 3px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .item, .sub a, .tile, .switch a { transition: background-color .15s, color .15s, border-color .15s; }
+  }
 </style>
 
-<div class="wrap">
-  <header class="masthead">
-    <div>
-      <div class="eyebrow">Bộ test case theo chức năng</div>
-      <h1>Kiểm thử Người Quảng Bình</h1>
+<div class="app">
+  <aside class="rail closed" id="rail" aria-label="Chức năng">
+    <div class="brand">
+      <div>
+        <div class="eyebrow">Hồ sơ kiểm thử</div>
+        <h1>Người Quảng Bình</h1>
+        <div class="stamp" id="stamp"></div>
+      </div>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-body">Chức năng</button>
     </div>
-    <div class="stamp" id="stamp"></div>
-  </header>
-
-  <section class="tally" id="tally" aria-label="Tổng kết theo trạng thái"></section>
-
-  <div class="layout">
-    <nav id="nav" aria-label="Chức năng"></nav>
-    <main class="sheet" id="sheet"></main>
-  </div>
+    <div class="nav-body" id="nav-body">
+      <input class="rail-search" id="rail-q" type="search" placeholder="Lọc theo mã hoặc tên chức năng" aria-label="Lọc chức năng">
+      <nav id="nav"></nav>
+    </div>
+  </aside>
+  <main class="main"><div class="inner" id="view"></div></main>
 </div>
 
 <script>
@@ -215,28 +319,187 @@ const TYPE_LABEL = {
   security: "Bảo mật", permission: "Phân quyền", a11y: "Trợ năng", performance: "Hiệu năng", seo: "SEO",
 };
 const AREAS = [["public", "Trang công khai"], ["admin", "Quản trị"]];
+const PRIO_CLASS = { "Bắt buộc": "must" };
 const isLocalFile = location.protocol === "file:";
 
-const state = { feature: "ALL", status: "", priority: "", query: "" };
+// view: "overview" | "srs" | "cases"
+const state = { code: null, view: "overview", status: "", priority: "", query: "", railQuery: "" };
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const when = (iso) => iso ? new Date(iso).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "—";
+const day = (iso) => iso ? new Date(iso).toLocaleDateString("vi-VN") : "—";
+const feature = (code) => DATA.features.find((f) => f.code === code);
+const areaLabel = (f) => f.area === "admin" ? "Quản trị" : "Trang công khai";
+
+/* ---------- Địa chỉ: #tong-quan, #<MÃ>-srs, #<MÃ>-cases (link cũ #<MÃ> = test case) ---------- */
+function readHash() {
+  const raw = decodeURIComponent(location.hash.slice(1));
+  const m = raw.match(/^(.+)-(srs|cases)$/);
+  if (m && feature(m[1])) return { code: m[1], view: m[2] };
+  if (feature(raw)) return { code: raw, view: "cases" };
+  return { code: null, view: "overview" };
+}
+const hashOf = (code, view) => code ? `#${code}-${view}` : "#tong-quan";
 
 function tally(features) {
   const t = Object.fromEntries(ORDER.map((s) => [s, 0]));
   for (const f of features) for (const s of ORDER) t[s] += f.counts[s];
   return t;
 }
-
 function meter(counts) {
   const all = ORDER.reduce((n, s) => n + counts[s], 0);
   if (!all) return '<div class="meter"></div>';
   return '<div class="meter">' + ORDER.filter((s) => counts[s]).map((s) =>
     `<span style="width:${(counts[s] / all) * 100}%;background:var(--${s})" title="${STATUS[s]}: ${counts[s]}"></span>`).join("") + "</div>";
 }
+const pill = (s) => `<span class="pill" style="background:var(--${s}-wash);color:var(--${s})">${STATUS[s]}</span>`;
+const passText = (f) => f.hasCases ? `${f.counts.passed}/${f.total} pass` : "Chưa có";
 
+/* ---------- Sidebar ---------- */
+function renderNav() {
+  const q = state.railQuery.trim().toLowerCase();
+  let html = `<a class="item" href="#tong-quan" aria-current="${state.view === "overview"}"><span class="home">Tổng quan</span>
+    <span></span><span class="name">${DATA.features.length} chức năng · ${DATA.features.filter((f) => f.hasCases).length} có test case</span></a>`;
+  for (const [area, label] of AREAS) {
+    const items = DATA.features.filter((f) => f.area === area && (!q || `${f.code} ${f.name}`.toLowerCase().includes(q)));
+    if (!items.length) continue;
+    html += `<div class="group">${label}</div>`;
+    for (const f of items) {
+      const open = f.code === state.code;
+      const dots = f.hasCases
+        ? `<span class="mini ${f.counts.failed ? "warn" : ""}" title="Test case pass / tổng${f.counts.failed ? `, ${f.counts.failed} fail` : ""}">${f.counts.passed}/${f.total}</span>`
+        : "<span></span>";
+      html += `<a class="item" href="${hashOf(f.code, open ? state.view : "srs")}" aria-current="${open}" aria-expanded="${open}">
+        <span class="code">${f.code}</span>${dots}<span class="name">${esc(f.name)}</span></a>`;
+      if (open) {
+        html += `<div class="sub">
+          <a href="${hashOf(f.code, "srs")}" ${state.view === "srs" ? 'aria-current="page"' : ""}><span>Yêu cầu (SRS)</span><span class="n">${f.srs ? f.srs.requirements.length : "—"}</span></a>
+          <a href="${hashOf(f.code, "cases")}" ${state.view === "cases" ? 'aria-current="page"' : ""}><span>Bộ test case</span><span class="n">${f.hasCases ? passText(f) : "chưa có"}</span></a>
+        </div>`;
+      }
+    }
+  }
+  document.getElementById("nav").innerHTML = html;
+}
+
+/* ---------- Đầu trang của một chức năng ---------- */
+function featureHead(f) {
+  const reqCount = f.srs ? f.srs.requirements.length : 0;
+  return `<header class="page-head">
+    <span class="eyebrow">${areaLabel(f)} · <span class="mono">${f.code}</span></span>
+    <h2>${esc(f.name)}</h2>
+    <div class="routes">${f.routes.map((r) => `<span class="chip mono">${esc(r)}</span>`).join("")}</div>
+  </header>
+  <nav class="switch" aria-label="Tài liệu của chức năng">
+    <a href="${hashOf(f.code, "srs")}" ${state.view === "srs" ? 'aria-current="page"' : ""}>Yêu cầu (SRS)<span class="n">${reqCount || ""}</span></a>
+    <a href="${hashOf(f.code, "cases")}" ${state.view === "cases" ? 'aria-current="page"' : ""}>Bộ test case<span class="n">${f.hasCases ? f.total : ""}</span></a>
+  </nav>`;
+}
+
+/* ---------- Tổng quan ---------- */
+function renderOverview() {
+  const t = tally(DATA.features);
+  const total = ORDER.reduce((n, s) => n + t[s], 0);
+  const withSrs = DATA.features.filter((f) => f.srs).length;
+  const withCases = DATA.features.filter((f) => f.hasCases).length;
+  const reqs = DATA.features.reduce((n, f) => n + (f.srs?.requirements.length ?? 0), 0);
+  const tile = (n, l, color) => `<div class="tile"><span class="n" ${color ? `style="color:var(--${color})"` : ""}>${n}</span><span class="l">${l}</span></div>`;
+  const rows = AREAS.map(([area, label]) => {
+    const fs = DATA.features.filter((f) => f.area === area);
+    return `<tr><th colspan="6" style="padding-top:16px">${label}</th></tr>` + fs.map((f) => `<tr class="link" data-go="${hashOf(f.code, "srs")}">
+      <td class="mono nowrap"><a href="${hashOf(f.code, "srs")}">${f.code}</a></td>
+      <td>${esc(f.name)}</td>
+      <td class="num">${f.srs ? f.srs.requirements.length : '<span class="no">—</span>'}</td>
+      <td class="num">${f.hasCases ? `<a href="${hashOf(f.code, "cases")}">${f.total}</a>` : '<span class="no">chưa có</span>'}</td>
+      <td style="min-width:120px">${f.hasCases ? meter(f.counts) : ""}${f.hasCases ? `<div class="muted" style="font-size:12px;margin-top:4px">${passText(f)}${f.counts.failed ? ` · <span style="color:var(--failed)">${f.counts.failed} fail</span>` : ""}</div>` : ""}</td>
+      <td class="num">${f.srs?.notes?.length || '<span class="no">0</span>'}</td>
+    </tr>`).join("");
+  }).join("");
+  return `<header class="page-head">
+      <span class="eyebrow">Tổng quan</span>
+      <h2>Yêu cầu và kiểm thử theo chức năng</h2>
+      <p class="lede">Mỗi chức năng có tài liệu yêu cầu (SRS) mô tả hệ thống phải làm gì, và bộ test case kiểm tra điều đó. Kết quả chạy test tự động cập nhật vào bộ test case.</p>
+    </header>
+    <section class="tally" aria-label="Tổng kết">
+      ${tile(`${withSrs}/${DATA.features.length}`, "Chức năng có SRS")}
+      ${tile(reqs, "Yêu cầu chức năng")}
+      ${tile(`${withCases}/${DATA.features.length}`, "Chức năng có test case")}
+      ${tile(total, "Test case")}
+      ${tile(t.passed, `<span class="swatch" style="background:var(--passed)"></span>Pass`, "passed")}
+      ${tile(t.failed, `<span class="swatch" style="background:var(--failed)"></span>Fail`, "failed")}
+    </section>
+    <div class="sheet table-wrap"><table class="grid">
+      <thead><tr><th>Mã</th><th>Chức năng</th><th class="num">Yêu cầu</th><th class="num">Test case</th><th>Kết quả</th><th class="num">Vấn đề mở</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+}
+
+/* ---------- SRS ---------- */
+function table(head, rows) {
+  return `<div class="table-wrap"><table class="grid"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+}
+function bullets(items) {
+  return items?.length ? `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : '<p class="muted" style="margin:0">Không có.</p>';
+}
+function renderSrs(f) {
+  const s = f.srs;
+  if (!s) return `${featureHead(f)}<div class="sheet empty">Chức năng này chưa có tài liệu yêu cầu.<br>Thêm file <code>qa/srs/${f.code}.json</code>.</div>`;
+  const reqs = s.requirements.map((r) => `<article class="req" id="${esc(r.id)}">
+      <div class="rid"><span class="mono">${esc(r.id)}</span><span class="prio-tag ${PRIO_CLASS[r.priority] ?? ""}">${esc(r.priority)}</span></div>
+      <div class="body">
+        <div class="title">${esc(r.title)}</div>
+        <p class="desc">${esc(r.description)}</p>
+        ${r.rules?.length ? `<ul>${r.rules.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      </div>
+    </article>`).join("");
+  const sec = (title, count, body) => `<section class="sec"><h3>${title}${count != null ? `<span class="count">${count}</span>` : ""}</h3>${body}</section>`;
+  const screens = s.screens?.length ? sec("Màn hình và trường hiển thị",
+    `${s.screens.length} màn hình · ${s.screens.reduce((n, x) => n + x.elements.length, 0)} thành phần`,
+    `<div class="screen-tools"><button type="button" class="link-btn" data-screens="open">Mở tất cả</button><button type="button" class="link-btn" data-screens="close">Thu gọn tất cả</button></div>
+     <div class="screens">${s.screens.map((sc, i) => {
+       const hasReq = sc.elements.some((e) => typeof e.required === "boolean");
+       return `<details class="screen" id="${esc(sc.id)}" ${i === 0 ? "open" : ""}>
+        <summary><span class="mono">${esc(sc.id)}</span><span class="sname">${esc(sc.name)}</span><span class="chip mono">${esc(sc.route)}</span>
+          <span class="count">${sc.elements.length} thành phần</span><span class="purpose">${esc(sc.purpose)}</span></summary>
+        ${table(["#", "Thành phần", "Loại", "Dữ liệu", ...(hasReq ? ["Bắt buộc"] : []), "Hiển thị và quy tắc"], sc.elements.map((e, j) => `<tr>
+          <td>${j + 1}</td><td class="el-name">${esc(e.label)}</td><td class="kind" data-label="Loại">${esc(e.kind)}</td><td class="data" ${e.data ? 'data-label="Dữ liệu"' : ""}>${esc(e.data)}</td>
+          ${hasReq ? `<td ${typeof e.required === "boolean" ? 'data-label="Bắt buộc"' : ""}>${e.required === true ? '<span class="req-star">Có</span>' : e.required === false ? '<span class="no">Không</span>' : ""}</td>` : ""}
+          <td>${esc(e.rules)}</td></tr>`)).replace('class="grid"', 'class="grid elements"')}
+      </details>`; }).join("")}</div>`) : "";
+  const fields = s.fields?.length ? sec("Trường dữ liệu", s.fields.length, table(["Trường", "Nhãn", "Kiểu", "Bắt buộc", "Quy tắc"],
+    s.fields.map((x) => `<tr><td class="mono nowrap">${esc(x.name)}</td><td>${esc(x.label)}</td><td class="nowrap">${esc(x.type)}</td>
+      <td>${x.required ? '<span class="yes">Có</span>' : '<span class="no">Không</span>'}</td><td>${esc(x.rules)}</td></tr>`))) : "";
+  const messages = s.messages?.length ? sec("Thông báo hiển thị", s.messages.length, table(["Khi nào", "Nội dung hiển thị"],
+    s.messages.map((x) => `<tr><td>${esc(x.when)}</td><td class="msg"><q>${esc(x.text)}</q></td></tr>`))) : "";
+  const api = s.api?.length ? sec("API liên quan", s.api.length, table(["Phương thức", "Đường dẫn", "Ghi chú"],
+    s.api.map((x) => `<tr><td class="mono nowrap">${esc(x.method)}</td><td class="mono">${esc(x.path)}</td><td>${esc(x.desc)}</td></tr>`))) : "";
+  const notes = s.notes?.length ? sec("Vấn đề mở và rủi ro", s.notes.length, `<ul class="issues">${s.notes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`) : "";
+  return `${featureHead(f)}
+    <p class="lede">${esc(s.summary)}</p>
+    <div class="sheet doc">
+      <div class="doc-meta">
+        <span>Phiên bản <b>${esc(s.version)}</b></span>
+        <span>Cập nhật <b>${day(s.updatedAt)}</b></span>
+        <span>Mã yêu cầu <b class="mono">${f.code}-FR-xx</b></span>
+        ${f.hasCases ? `<span>Test case <a href="${hashOf(f.code, "cases")}"><b>${f.total}</b></a> · ${passText(f)}</span>` : "<span>Chưa có test case</span>"}
+      </div>
+      <section class="sec two">
+        <div><h4>Người dùng</h4>${bullets(s.actors)}</div>
+        <div><h4>Điều kiện trước</h4>${bullets(s.preconditions)}</div>
+      </section>
+      ${screens}
+      ${sec("Yêu cầu chức năng", s.requirements.length, `<div class="reqs">${reqs}</div>`)}
+      ${fields}
+      ${messages}
+      ${s.permissions?.length ? sec("Phân quyền", null, table(["Vai trò", "Được làm gì"], s.permissions.map((x) => `<tr><td class="nowrap"><b>${esc(x.role)}</b></td><td>${esc(x.access)}</td></tr>`))) : ""}
+      ${sec("Yêu cầu phi chức năng", s.nonFunctional?.length ?? 0, bullets(s.nonFunctional))}
+      ${api}
+      ${notes}
+    </div>`;
+}
+
+/* ---------- Bộ test case ---------- */
 const coveragePct = (d) => `${d.covered}/${d.total} mục (${Math.round((d.covered / d.total) * 100)}%)`;
-
 function designHtml(f) {
   const d = f.design;
   if (!d?.groups?.length) return "";
@@ -244,53 +507,20 @@ function designHtml(f) {
   const groups = d.groups.map((g) => `<section class="tech">
       <h3>${esc(g.techniqueName)} <span class="mono">${g.technique}</span> · ${esc(g.target)}</h3>
       ${g.note ? `<div class="note">${esc(g.note)}</div>` : ""}
-      <div class="trace-wrap"><table class="trace">
+      <div class="table-wrap"><table class="grid trace">
         <thead><tr><th>Mục</th><th>Mô tả</th>${g.items.some((i) => i.kind) ? "<th>Loại</th>" : ""}<th>Case phủ</th></tr></thead>
         <tbody>${g.items.map((i) => `<tr>
-          <td class="mono">${esc(i.id)}</td>
-          <td>${esc(i.desc)}</td>
-          ${g.items.some((x) => x.kind) ? `<td class="kind">${esc(i.kind ?? "")}</td>` : ""}
+          <td class="mono nowrap">${esc(i.id)}</td><td>${esc(i.desc)}</td>
+          ${g.items.some((x) => x.kind) ? `<td class="nowrap muted">${esc(i.kind ?? "")}</td>` : ""}
           <td class="mono">${i.coveredBy.length ? i.coveredBy.map(esc).join(", ") : '<span class="gap">Chưa phủ</span>'}</td>
         </tr>`).join("")}</tbody>
       </table></div>
     </section>`).join("");
   return `<details class="design">
-    <summary>Thiết kế test và độ bao phủ <span class="muted">${coveragePct(d)}</span>${meter(covered)}</summary>
+    <summary>Thiết kế test và độ bao phủ <span class="muted" style="font-weight:400">${coveragePct(d)}</span>${meter(covered)}</summary>
     <div class="design-body">${groups}</div>
   </details>`;
 }
-
-const pill = (s) => `<span class="pill" style="background:var(--${s}-wash);color:var(--${s})">${STATUS[s]}</span>`;
-const current = () => state.feature === "ALL" ? DATA.features : DATA.features.filter((f) => f.code === state.feature);
-
-function renderTally() {
-  const t = tally(current());
-  const total = ORDER.reduce((n, s) => n + t[s], 0);
-  const pct = (n) => total ? `${Math.round((n / total) * 100)}%` : "";
-  document.getElementById("tally").innerHTML =
-    `<button type="button" class="tile" data-status="" aria-pressed="${state.status === ""}">
-      <span class="n">${total}</span><span class="l">Tổng số case</span></button>` +
-    ORDER.map((s) => `<button type="button" class="tile" data-status="${s}" aria-pressed="${state.status === s}">
-      <span class="n" style="color:var(--${s})">${t[s]}</span>
-      <span class="l"><span class="swatch" style="background:var(--${s})"></span>${STATUS[s]}<span class="pct">${pct(t[s])}</span></span></button>`).join("");
-}
-
-function renderNav() {
-  const totalCases = DATA.features.reduce((n, f) => n + f.total, 0);
-  let html = `<button type="button" class="feat" data-code="ALL" aria-current="${state.feature === "ALL"}">
-    <span class="top"><strong>Tất cả chức năng</strong><span class="count">${totalCases}</span></span>${meter(tally(DATA.features))}</button>`;
-  for (const [area, label] of AREAS) {
-    html += `<div class="group">${label}</div>`;
-    for (const f of DATA.features.filter((x) => x.area === area)) {
-      html += `<button type="button" class="feat" data-code="${f.code}" aria-current="${state.feature === f.code}">
-        <span class="top"><span class="code mono">${f.code}</span><span class="count">${f.hasCases ? f.total : "chưa có"}</span></span>
-        ${f.design?.total ? `<span class="cov">Bao phủ ${coveragePct(f.design)}</span>` : ""}
-        <span class="name" title="${esc(f.name)}">${esc(f.name)}</span>${meter(f.counts)}</button>`;
-    }
-  }
-  document.getElementById("nav").innerHTML = html;
-}
-
 function matches(c) {
   if (state.status && c.status !== state.status) return false;
   if (state.priority && c.priority !== state.priority) return false;
@@ -298,14 +528,12 @@ function matches(c) {
   const hay = [c.id, c.title, ...(c.covers || []), ...(c.techniques || []), ...(c.steps || []), ...(c.expected || [])].join(" ").toLowerCase();
   return hay.includes(state.query.toLowerCase());
 }
-
 function list(title, items, ordered) {
   if (!items?.length) return "";
   const tag = ordered ? "ol" : "ul";
   return `<div><h4>${title}</h4><${tag}>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</${tag}></div>`;
 }
-
-function caseRow(c, featureCode) {
+function caseRow(c) {
   const r = c.result;
   let result = "";
   if (r) {
@@ -321,7 +549,7 @@ function caseRow(c, featureCode) {
   const data = c.data && Object.keys(c.data).length
     ? `<div><h4>Dữ liệu test</h4><ul>${Object.entries(c.data).map(([k, v]) =>
         `<li><span class="mono">${esc(k)}</span>: ${esc(typeof v === "string" ? v : JSON.stringify(v))}</li>`).join("")}</ul></div>` : "";
-  const tags = [TYPE_LABEL[c.type] || c.type, c.automation === "manual" ? "kiểm tra tay" : "", featureCode].filter(Boolean).join(" · ");
+  const tags = [TYPE_LABEL[c.type] || c.type, c.automation === "manual" ? "kiểm tra tay" : ""].filter(Boolean).join(" · ");
   const techTags = (c.techniques || []).map((t) => `<span class="tech-tag" title="${esc(DATA.techniques?.[t] ?? t)}">${t}</span>`).join("");
   return `<details class="case">
     <summary>
@@ -341,70 +569,98 @@ function caseRow(c, featureCode) {
     </div>
   </details>`;
 }
-
-function caseRows() {
-  const features = current();
-  const single = state.feature !== "ALL";
-  if (single && !features[0].hasCases) {
-    return `<div class="empty">Chức năng này chưa có test case.<br>Chạy <code>/test-case ${features[0].code}</code> trong Claude Code để tạo.</div>`;
-  }
-  const rows = features.flatMap((f) => f.cases.filter(matches).map((c) => caseRow(c, single ? "" : f.code)));
+function caseRows(f) {
+  const rows = f.cases.filter(matches).map(caseRow);
   return rows.length ? rows.join("") : `<div class="empty">Không có case nào khớp bộ lọc.</div>`;
 }
-
-function renderSheet() {
-  const features = current();
-  const f = state.feature !== "ALL" ? features[0] : null;
-  const head = f
-    ? `<div class="sheet-head">
-        <span class="eyebrow">${f.area === "admin" ? "Quản trị" : "Trang công khai"} · <span class="mono">${f.code}</span></span>
-        <h2>${esc(f.name)}</h2>
-        <div class="routes">${f.routes.map((r) => `<span class="route mono">${esc(r)}</span>`).join("")}</div>
-        ${f.generatedAt ? `<span class="muted">Bộ case tạo lúc ${when(f.generatedAt)}</span>` : ""}
-        ${f.notes ? `<div class="callout">${esc(f.notes)}</div>` : ""}
-      </div>`
-    : `<div class="sheet-head"><span class="eyebrow">Toàn bộ</span><h2>Tất cả chức năng</h2>
-        <span class="muted">${features.filter((x) => x.hasCases).length}/${features.length} chức năng đã có bộ test case</span></div>`;
-
-  document.getElementById("sheet").innerHTML = `${head}
-    ${f ? designHtml(f) : ""}
-    <div class="filters">
-      <input id="q" type="search" aria-label="Tìm case" placeholder="Tìm theo mã, tên hoặc nội dung bước" value="${esc(state.query)}">
-      <select id="prio" aria-label="Lọc theo độ ưu tiên"><option value="">Mọi độ ưu tiên</option>${["P1", "P2", "P3"].map((p) => `<option ${state.priority === p ? "selected" : ""}>${p}</option>`).join("")}</select>
-      <select id="st" aria-label="Lọc theo trạng thái"><option value="">Mọi trạng thái</option>${ORDER.map((s) => `<option value="${s}" ${state.status === s ? "selected" : ""}>${STATUS[s]}</option>`).join("")}</select>
-    </div>
-    <div id="cases">${caseRows()}</div>`;
-
-  document.getElementById("q").addEventListener("input", (e) => { state.query = e.target.value; refreshCases(); });
-  document.getElementById("prio").addEventListener("change", (e) => { state.priority = e.target.value; refreshCases(); });
-  document.getElementById("st").addEventListener("change", (e) => { state.status = e.target.value; renderTally(); refreshCases(); });
+function renderCases(f) {
+  if (!f.hasCases) {
+    return `${featureHead(f)}<div class="sheet empty">Chức năng này chưa có bộ test case.<br>Chạy <code>/test-case ${f.code}</code> trong Claude Code để tạo từ SRS và source.</div>`;
+  }
+  const total = f.total;
+  const pct = (n) => total ? `${Math.round((n / total) * 100)}%` : "";
+  const tiles = `<button type="button" class="tile" data-status="" aria-pressed="${state.status === ""}"><span class="n">${total}</span><span class="l">Tổng số case</span></button>` +
+    ORDER.map((s) => `<button type="button" class="tile" data-status="${s}" aria-pressed="${state.status === s}">
+      <span class="n" style="color:var(--${s})">${f.counts[s]}</span>
+      <span class="l"><span class="swatch" style="background:var(--${s})"></span>${STATUS[s]}<span class="pct">${pct(f.counts[s])}</span></span></button>`).join("");
+  const lastRun = f.cases.map((c) => c.result?.runAt).filter(Boolean).sort().pop();
+  return `${featureHead(f)}
+    <section class="tally" id="tally" aria-label="Lọc theo trạng thái">${tiles}</section>
+    <div class="sheet">
+      <div class="doc-meta">
+        <span>Bộ case tạo <b>${when(f.generatedAt)}</b></span>
+        <span>Lần chạy gần nhất <b>${when(lastRun)}</b></span>
+        ${f.srs ? `<span>Dựa trên <a href="${hashOf(f.code, "srs")}"><b>SRS ${f.srs.requirements.length} yêu cầu</b></a></span>` : ""}
+      </div>
+      ${f.notes ? `<div style="padding:12px 20px;border-bottom:1px solid var(--rule)"><div class="callout">${esc(f.notes)}</div></div>` : ""}
+      ${designHtml(f)}
+      <div class="filters">
+        <input id="q" type="search" aria-label="Tìm case" placeholder="Tìm theo mã, tên hoặc nội dung bước" value="${esc(state.query)}">
+        <select id="prio" aria-label="Lọc theo độ ưu tiên"><option value="">Mọi độ ưu tiên</option>${["P1", "P2", "P3"].map((p) => `<option ${state.priority === p ? "selected" : ""}>${p}</option>`).join("")}</select>
+        <select id="st" aria-label="Lọc theo trạng thái"><option value="">Mọi trạng thái</option>${ORDER.map((s) => `<option value="${s}" ${state.status === s ? "selected" : ""}>${STATUS[s]}</option>`).join("")}</select>
+      </div>
+      <div id="cases">${caseRows(f)}</div>
+    </div>`;
 }
 
-const refreshCases = () => { document.getElementById("cases").innerHTML = caseRows(); };
-const render = () => { renderTally(); renderNav(); renderSheet(); };
-
-document.getElementById("nav").addEventListener("click", (e) => {
-  const btn = e.target.closest(".feat");
-  if (!btn) return;
-  state.feature = btn.dataset.code;
-  try {
-    history.replaceState(null, "", state.feature === "ALL" ? location.pathname + location.search : `#${state.feature}`);
-  } catch {
-    // Một số khung nhúng không cho đổi địa chỉ — bỏ qua, chỉ mất khả năng chia sẻ link tới đúng chức năng.
-  }
+/* ---------- Điều phối ---------- */
+function bindCases(f) {
+  const refresh = () => { document.getElementById("cases").innerHTML = caseRows(f); };
+  const syncTiles = () => document.querySelectorAll("#tally .tile").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.status === state.status)));
+  document.getElementById("q")?.addEventListener("input", (e) => { state.query = e.target.value; refresh(); });
+  document.getElementById("prio")?.addEventListener("change", (e) => { state.priority = e.target.value; refresh(); });
+  document.getElementById("st")?.addEventListener("change", (e) => { state.status = e.target.value; syncTiles(); refresh(); });
+  document.getElementById("tally")?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".tile");
+    if (!btn) return;
+    state.status = btn.dataset.status;
+    document.getElementById("st").value = state.status;
+    syncTiles(); refresh();
+  });
+}
+function render() {
+  const view = document.getElementById("view");
+  const f = state.code ? feature(state.code) : null;
+  if (!f) view.innerHTML = renderOverview();
+  else if (state.view === "srs") view.innerHTML = renderSrs(f);
+  else { view.innerHTML = renderCases(f); bindCases(f); }
+  renderNav();
+  document.title = f ? `${f.code} · ${state.view === "srs" ? "SRS" : "Test case"} — Kiểm thử Người Quảng Bình` : "Kiểm thử Người Quảng Bình";
+}
+function route() {
+  const next = readHash();
+  if (next.code !== state.code) Object.assign(state, { status: "", priority: "", query: "" });
+  Object.assign(state, next);
   render();
+  if (location.hash) document.querySelector(".main")?.scrollIntoView({ block: "start" });
+  closeRailOnMobile();
+}
+
+const rail = document.getElementById("rail");
+const toggle = document.getElementById("nav-toggle");
+const mobile = () => window.matchMedia("(max-width: 900px)").matches;
+function closeRailOnMobile() {
+  if (!mobile()) return;
+  rail.classList.add("closed");
+  toggle.setAttribute("aria-expanded", "false");
+}
+toggle.addEventListener("click", () => {
+  const closed = rail.classList.toggle("closed");
+  toggle.setAttribute("aria-expanded", String(!closed));
 });
-document.getElementById("tally").addEventListener("click", (e) => {
-  const btn = e.target.closest(".tile");
-  if (!btn) return;
-  state.status = btn.dataset.status;
-  renderTally();
-  document.getElementById("st").value = state.status;
-  refreshCases();
+document.getElementById("rail-q").addEventListener("input", (e) => { state.railQuery = e.target.value; renderNav(); });
+document.getElementById("view").addEventListener("click", (e) => {
+  const tool = e.target.closest("[data-screens]");
+  if (tool) {
+    document.querySelectorAll("details.screen").forEach((d) => { d.open = tool.dataset.screens === "open"; });
+    return;
+  }
+  const row = e.target.closest("tr[data-go]");
+  if (row && !e.target.closest("a")) location.hash = row.dataset.go;
 });
+window.addEventListener("hashchange", route);
 
 document.getElementById("stamp").textContent = `Cập nhật ${when(DATA.generatedAt)}`;
-const fromHash = decodeURIComponent(location.hash.slice(1));
-if (DATA.features.some((f) => f.code === fromHash)) state.feature = fromHash;
+Object.assign(state, readHash());
 render();
 </script>

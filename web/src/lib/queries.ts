@@ -335,3 +335,33 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   const result = await apiGet<any>("/settings");
   return toSettings(result?.data ?? {});
 }
+
+/* ---------- Banner ---------- */
+
+export type BannerPosition = "home_hero" | "home_middle" | "sidebar";
+
+export interface Banner {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  imageUrl: string | null;
+  mobileImageUrl: string | null;
+  linkUrl: string | null;
+}
+
+/**
+ * Banner đang hiện ở một vị trí, đã sắp theo thứ tự. Server chỉ trả banner
+ * đang bật và nằm trong khoảng thời gian hiện, nên ở đây không lọc lại.
+ * Lỗi API thì trả mảng rỗng — trang chủ quay về hero mặc định.
+ */
+export async function getBanners(position: BannerPosition): Promise<Banner[]> {
+  const result = await apiGet<any[]>(`/banners${buildQuery({ position })}`);
+  return (result?.data ?? []).map((item) => ({
+    id: String(item.id),
+    title: String(item.title ?? ""),
+    subtitle: item.subtitle ?? null,
+    imageUrl: item.imageUrl ?? null,
+    mobileImageUrl: item.mobileImageUrl ?? null,
+    linkUrl: item.linkUrl ?? null,
+  }));
+}

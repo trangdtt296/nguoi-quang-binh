@@ -137,7 +137,7 @@ export function ContactForm() {
       {send.isError ? (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-[10px] border border-line bg-surface-alt px-4 py-3.5"
+          className="flex items-start gap-3 rounded-[10px] border border-danger-200 bg-danger-50 px-4 py-3.5 text-danger"
         >
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
           <p className="text-[14.5px] leading-relaxed">
@@ -195,7 +195,7 @@ export function ContactForm() {
 
       <div>
         <label htmlFor="contact-message" className="mb-1.5 block text-[14px] font-semibold">
-          Nội dung <span className="text-muted">*</span>
+          Nội dung <span className="text-danger">*</span>
         </label>
         <textarea
           id="contact-message"
@@ -205,7 +205,7 @@ export function ContactForm() {
           aria-describedby={errors.message ? "contact-message-error" : undefined}
           className={clsx(
             "w-full rounded-[8px] border bg-surface px-4 py-3 text-[15px] leading-relaxed outline-none transition-colors",
-            errors.message ? "border-ink" : "border-line focus:border-ink",
+            errors.message ? "border-danger" : "border-line focus:border-ink",
             sending && "opacity-60",
           )}
           minLength={LIMITS.message.min}
@@ -214,7 +214,7 @@ export function ContactForm() {
         />
         <div className="mt-1.5 flex justify-between gap-4">
           {errors.message ? (
-            <p id="contact-message-error" className="text-[13.5px] font-medium text-ink">
+            <p id="contact-message-error" className="text-[13.5px] font-medium text-danger">
               {errors.message.message}
             </p>
           ) : (
@@ -268,7 +268,7 @@ function TextField({
       <label htmlFor={id} className="mb-1.5 block text-[14px] font-semibold">
         {label}{" "}
         {required ? (
-          <span className="text-muted">*</span>
+          <span className="text-danger">*</span>
         ) : hint ? (
           <span className="font-normal text-muted">({hint})</span>
         ) : null}
@@ -279,14 +279,14 @@ function TextField({
         aria-describedby={error ? `${id}-error` : undefined}
         className={clsx(
           "min-h-12 w-full rounded-[8px] border bg-surface px-4 text-[15px] outline-none transition-colors",
-          error ? "border-ink" : "border-line focus:border-ink",
+          error ? "border-danger" : "border-line focus:border-ink",
           inputProps.disabled && "opacity-60",
         )}
         {...inputProps}
         {...registration}
       />
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-[13.5px] font-medium text-ink">
+        <p id={`${id}-error`} className="mt-1.5 text-[13.5px] font-medium text-danger">
           {error}
         </p>
       ) : null}

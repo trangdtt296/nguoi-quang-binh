@@ -1,0 +1,158 @@
+{
+  "code": "SEO",
+  "name": "SEO và trang hệ thống (giới thiệu, 404, sitemap, robots, chia sẻ)",
+  "version": "1.1",
+  "updatedAt": "2026-11-07",
+  "summary": "Các trang và tệp giúp công cụ tìm kiếm và mạng xã hội hiểu website, cùng trang Giới thiệu và trang 404.",
+  "actors": [
+    "Khách truy cập (không cần đăng nhập)"
+  ],
+  "preconditions": [],
+  "requirements": [
+    {
+      "id": "SEO-FR-01",
+      "title": "Trang Giới thiệu",
+      "priority": "Bắt buộc",
+      "description": "/gioi-thieu gồm: về Quảng Bình, về mặt hành chính (Nghị quyết 202/2025/QH15), \"Chúng mình làm gì\", \"Chúng mình không làm gì\" (không bán tour, không thanh toán), \"Về hình ảnh và nội dung\".",
+      "rules": []
+    },
+    {
+      "id": "SEO-FR-02",
+      "title": "Trang 404",
+      "priority": "Bắt buộc",
+      "description": "Đường dẫn không tồn tại hiện trang 404 riêng có nút \"Về trang chủ\", mã HTTP 404.",
+      "rules": []
+    },
+    {
+      "id": "SEO-FR-03",
+      "title": "sitemap.xml",
+      "priority": "Bắt buộc",
+      "description": "Liệt kê trang tĩnh và mọi nội dung đã xuất bản.",
+      "rules": [
+        "Độ ưu tiên: trang chủ 1.0, trang chuyên mục 0.8, nội dung 0.5–0.7; changeFrequency weekly.",
+        "Không gồm trang quản trị và nội dung nháp."
+      ]
+    },
+    {
+      "id": "SEO-FR-04",
+      "title": "robots.txt",
+      "priority": "Bắt buộc",
+      "description": "Cho phép \"/\", chặn \"/admin\", trỏ tới sitemap.",
+      "rules": []
+    },
+    {
+      "id": "SEO-FR-05",
+      "title": "Thẻ meta và chia sẻ",
+      "priority": "Bắt buộc",
+      "description": "Mỗi trang có title riêng; trang chi tiết dùng tiêu đề SEO, mô tả SEO và ảnh chia sẻ (Open Graph) nếu có, không thì lấy tên, mô tả ngắn, ảnh bìa.",
+      "rules": [
+        "Trang chưa có mô tả riêng dùng \"Mô tả SEO mặc định\" trong Cài đặt."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [],
+  "permissions": [
+    {
+      "role": "Khách truy cập",
+      "access": "Xem toàn bộ, không cần tài khoản"
+    }
+  ],
+  "nonFunctional": [
+    "Khu quản trị có meta robots noindex, nofollow (xem AD-AUTH).",
+    "Trang dựng phía server (Next.js), nội dung đọc được khi tắt JavaScript.",
+    "Hiển thị tốt ở bề ngang điện thoại 360px, không cuộn ngang.",
+    "Ảnh có văn bản thay thế (alt); ảnh thiếu thì hiện khung giữ chỗ cùng tỉ lệ.",
+    "Mọi trang có breadcrumb và thẻ tiêu đề riêng."
+  ],
+  "api": [],
+  "notes": [],
+  "screens": [
+    {
+      "id": "SEO-SC-01",
+      "name": "Giới thiệu",
+      "route": "/gioi-thieu",
+      "purpose": "Giới thiệu dự án.",
+      "elements": [
+        {
+          "label": "Breadcrumb",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Trang chủ › Giới thiệu; mục cuối là trang hiện tại, không bấm được"
+        },
+        {
+          "label": "Các khối nội dung",
+          "kind": "Khối chữ",
+          "data": "cố định + settings.facebookPageUrl",
+          "rules": "Người Quảng Bình · Về mặt hành chính · Chúng mình làm gì · Chúng mình không làm gì · Về hình ảnh và nội dung"
+        }
+      ]
+    },
+    {
+      "id": "SEO-SC-02",
+      "name": "Trang 404",
+      "route": "(mọi đường dẫn không tồn tại)",
+      "purpose": "Báo không tìm thấy trang.",
+      "elements": [
+        {
+          "label": "Thông báo không tìm thấy",
+          "kind": "Tiêu đề",
+          "data": "",
+          "rules": "Mã HTTP 404"
+        },
+        {
+          "label": "Về trang chủ",
+          "kind": "Nút",
+          "data": "",
+          "rules": ""
+        }
+      ]
+    },
+    {
+      "id": "SEO-SC-03",
+      "name": "sitemap.xml / robots.txt",
+      "route": "/sitemap.xml, /robots.txt",
+      "purpose": "Tệp cho công cụ tìm kiếm.",
+      "elements": [
+        {
+          "label": "sitemap.xml › url",
+          "kind": "XML",
+          "data": "trang tĩnh + nội dung đã xuất bản",
+          "rules": "loc, lastmod, changefreq weekly, priority 1.0 / 0.8 / 0.5–0.7"
+        },
+        {
+          "label": "robots.txt",
+          "kind": "Văn bản",
+          "data": "",
+          "rules": "Allow: / · Disallow: /admin · Sitemap: …"
+        }
+      ]
+    },
+    {
+      "id": "SEO-SC-04",
+      "name": "Thẻ meta (mọi trang)",
+      "route": "/*",
+      "purpose": "Thông tin cho máy tìm kiếm và mạng xã hội.",
+      "elements": [
+        {
+          "label": "title",
+          "kind": "Meta",
+          "data": "seoTitle → tên/tiêu đề",
+          "rules": ""
+        },
+        {
+          "label": "description",
+          "kind": "Meta",
+          "data": "seoDescription → mô tả ngắn → mô tả SEO mặc định",
+          "rules": ""
+        },
+        {
+          "label": "og:image",
+          "kind": "Meta",
+          "data": "ogImageUrl → ảnh bìa",
+          "rules": ""
+        }
+      ]
+    }
+  ]
+}

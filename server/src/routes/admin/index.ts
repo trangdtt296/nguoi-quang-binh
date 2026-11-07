@@ -103,6 +103,7 @@ adminRouter.use(
     searchFields: ["name", "description"],
     createSchema: s.categoryCreateSchema,
     updateSchema: s.categoryUpdateSchema,
+    adminOnlyWrite: true,
   }),
 );
 
@@ -113,6 +114,7 @@ adminRouter.use(
     searchFields: ["title", "subtitle"],
     createSchema: s.bannerCreateSchema,
     updateSchema: s.bannerUpdateSchema,
+    adminOnlyWrite: true,
   }),
 );
 
@@ -407,11 +409,16 @@ adminRouter.patch(
 
       const { password, ...rest } = body;
 
+      // Khóa, đổi vai trò hoặc đặt lại mật khẩu: thu hồi mọi token đang có
+      // của tài khoản đó để thay đổi có hiệu lực ngay, kể cả refresh token.
+      const revoke = Boolean(password) || body.isActive === false || body.role !== undefined;
+
       const updated = await prisma.user.update({
         where: { id: req.params.id },
         data: {
           ...rest,
           ...(password ? { passwordHash: await bcrypt.hash(password, 12) } : {}),
+          ...(revoke ? { tokenVersion: { increment: 1 } } : {}),
         },
         select: { id: true, email: true, fullName: true, role: true, isActive: true },
       });
@@ -430,7 +437,7 @@ adminRouter.delete("/users/:id", requireAuth, requireSuperAdmin, async (req, res
     }
     await prisma.user.update({
       where: { id: req.params.id },
-      data: { deletedAt: new Date(), isActive: false },
+      data: { deletedAt: new Date(), isActive: false, tokenVersion: { increment: 1 } },
     });
     sendData(res, { deleted: true });
   } catch (error) {

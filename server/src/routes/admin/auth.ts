@@ -7,7 +7,14 @@ import { prisma } from "../../config/prisma";
 import { ApiError, sendData, serialize } from "../../utils/api";
 import { validate } from "../../middleware/validate";
 import { loginLimiter } from "../../middleware/rate-limit";
-import { requireAuth, signAccessToken, signRefreshToken } from "../../middleware/auth";
+import {
+  requireAuth,
+  revokeTokens,
+  signAccessToken,
+  signRefreshToken,
+  tokenVersionMatches,
+  type RefreshTokenPayload,
+} from "../../middleware/auth";
 
 export const authRouter = Router();
 
@@ -33,10 +40,11 @@ authRouter.post("/login", loginLimiter, validate(loginSchema), async (req, res, 
       await bcrypt.compare(password, "$2a$10$invalidinvalidinvalidinvalidinvalidinvalidin");
       throw invalid;
     }
-    if (!user.isActive) throw ApiError.forbidden("Tài khoản đã bị khóa");
-
+    // So mật khẩu TRƯỚC khi báo khóa: người không biết mật khẩu luôn nhận cùng
+    // một câu lỗi, không dò được email nào có tài khoản (kể cả đã bị khóa).
     const matched = await bcrypt.compare(password, user.passwordHash);
     if (!matched) throw invalid;
+    if (!user.isActive) throw ApiError.forbidden("Tài khoản đã bị khóa");
 
     await prisma.user.update({
       where: { id: user.id },
@@ -65,9 +73,9 @@ authRouter.post("/refresh", validate(refreshSchema), async (req, res, next) => {
   try {
     const { refreshToken } = req.body as z.infer<typeof refreshSchema>;
 
-    let payload: { sub: string };
+    let payload: RefreshTokenPayload;
     try {
-      payload = jwt.verify(refreshToken, env.JWT_REFRESH_SECRET) as { sub: string };
+      payload = jwt.verify(refreshToken, env.JWT_REFRESH_SECRET) as RefreshTokenPayload;
     } catch {
       throw ApiError.unauthorized("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
     }
@@ -76,6 +84,9 @@ authRouter.post("/refresh", validate(refreshSchema), async (req, res, next) => {
       where: { id: payload.sub, isActive: true, deletedAt: null },
     });
     if (!user) throw ApiError.unauthorized("Tài khoản không còn hiệu lực");
+    if (!tokenVersionMatches(payload, user)) {
+      throw ApiError.unauthorized("Phiên đăng nhập đã kết thúc, vui lòng đăng nhập lại");
+    }
 
     sendData(res, {
       accessToken: signAccessToken(user),
@@ -86,13 +97,32 @@ authRouter.post("/refresh", validate(refreshSchema), async (req, res, next) => {
   }
 });
 
+const logoutSchema = z.object({ refreshToken: z.string().min(1).optional() });
+
 /**
- * Đăng xuất. Token hiện được cấp không trạng thái nên server không thu hồi
- * được; client phải xóa token đã lưu. Nếu sau này cần thu hồi ngay lập tức
- * thì phải thêm bảng lưu refresh token.
+ * Đăng xuất: thu hồi mọi token của tài khoản (tăng token_version), nên refresh
+ * token cũ không đổi được token mới nữa. Nhận refresh token thay vì access
+ * token vì access token có thể đã hết hạn lúc người dùng bấm đăng xuất.
+ * Token sai hoặc thiếu vẫn trả thành công — phía web đằng nào cũng xóa token.
+ *
+ * Đánh đổi: đăng xuất ở một máy là đăng xuất mọi máy của tài khoản đó.
  */
-authRouter.post("/logout", (_req, res) => {
-  sendData(res, { loggedOut: true });
+authRouter.post("/logout", validate(logoutSchema), async (req, res, next) => {
+  try {
+    const { refreshToken } = req.body as z.infer<typeof logoutSchema>;
+    if (refreshToken) {
+      try {
+        const payload = jwt.verify(refreshToken, env.JWT_REFRESH_SECRET) as RefreshTokenPayload;
+        const user = await prisma.user.findUnique({ where: { id: payload.sub } });
+        if (user && tokenVersionMatches(payload, user)) await revokeTokens(user.id);
+      } catch {
+        // Token hết hạn hoặc sai: không còn gì để thu hồi.
+      }
+    }
+    sendData(res, { loggedOut: true });
+  } catch (error) {
+    next(error);
+  }
 });
 
 authRouter.get("/me", requireAuth, async (req, res, next) => {
@@ -134,12 +164,18 @@ authRouter.patch(
       const matched = await bcrypt.compare(currentPassword, user.passwordHash);
       if (!matched) throw ApiError.badRequest("Mật khẩu hiện tại không đúng");
 
-      await prisma.user.update({
+      // Đổi mật khẩu thì đăng xuất mọi nơi khác; trả cặp token mới để phiên
+      // đang dùng không bị đẩy ra.
+      const updated = await prisma.user.update({
         where: { id: user.id },
-        data: { passwordHash: await bcrypt.hash(newPassword, 12) },
+        data: { passwordHash: await bcrypt.hash(newPassword, 12), tokenVersion: { increment: 1 } },
       });
 
-      sendData(res, { changed: true });
+      sendData(res, {
+        changed: true,
+        accessToken: signAccessToken(updated),
+        refreshToken: signRefreshToken(updated),
+      });
     } catch (error) {
       next(error);
     }

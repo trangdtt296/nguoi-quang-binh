@@ -1,0 +1,264 @@
+{
+  "code": "CULT",
+  "name": "Văn hóa",
+  "version": "1.3",
+  "updatedAt": "2026-11-07",
+  "summary": "Kể chuyện lễ hội, nghề truyền thống và con người Quảng Bình.",
+  "actors": [
+    "Khách truy cập (không cần đăng nhập)"
+  ],
+  "preconditions": [],
+  "requirements": [
+    {
+      "id": "CULT-FR-01",
+      "title": "Danh sách bài viết",
+      "priority": "Bắt buộc",
+      "description": "Trang /van-hoa hiện bài viết dạng lưới thẻ, mỗi thẻ có ảnh bìa, tên và mô tả ngắn, bấm vào mở trang chi tiết.",
+      "rules": [
+        "Chỉ hiện nội dung có trạng thái Xuất bản, thời điểm xuất bản đã tới và chưa bị xóa (server/src/utils/public-filters.ts).",
+        "Phân trang 12 mục mỗi trang; tham số page trên URL, page không hợp lệ coi như trang 1; server giới hạn tối đa 50 mục mỗi lần gọi.",
+        "Lọc theo \"Chuyên mục\" (danh mục của loại bài) và ô \"Tìm theo tiêu đề\"; cả hai nằm trên URL (category, q). Tìm theo từ khóa không phân biệt hoa thường và dấu tiếng Việt (\"son doong\" khớp \"Sơn Đoòng\").",
+        "Sắp theo ngày xuất bản mới nhất trước.",
+        "Không có bài khớp thì hiện \"Không có bài nào khớp với bộ lọc\" và gợi ý \"Thử bỏ bớt điều kiện lọc hoặc dùng từ khóa khác.\""
+      ]
+    },
+    {
+      "id": "CULT-FR-02",
+      "title": "Trang chi tiết bài viết",
+      "priority": "Bắt buộc",
+      "description": "Trang /van-hoa/[slug] hiện đầy đủ nội dung của một bài viết.",
+      "rules": [
+        "Hiện tiêu đề, ảnh bìa, ngày đăng, tác giả, nội dung, danh sách \"Từ khóa\".",
+        "Khối \"Bài viết liên quan\": bài cùng loại mới nhất, không gồm chính nó.",
+        "Bài thuộc loại khác (ví dụ mở bài tin tức bằng đường dẫn /van-hoa/...) phải hiện 404.",
+        "Đường dẫn (slug) không tồn tại hoặc nội dung chưa xuất bản thì hiện trang 404 và tiêu đề tab báo không tìm thấy."
+      ]
+    },
+    {
+      "id": "CULT-FR-03",
+      "title": "Chia sẻ",
+      "priority": "Nên có",
+      "description": "Trang chi tiết có khối \"Chia sẻ bài này\": chia sẻ lên Facebook và chép liên kết.",
+      "rules": [
+        "Chép liên kết thành công thì báo đã chép; trình duyệt chặn clipboard thì không làm vỡ trang."
+      ]
+    },
+    {
+      "id": "CULT-FR-04",
+      "title": "Ghi nhận lượt xem",
+      "priority": "Nên có",
+      "description": "Mỗi lần mở trang chi tiết gửi POST /views/:type/:id để cộng lượt xem.",
+      "rules": [
+        "Server giới hạn 30 lượt ghi / phút / IP; vượt giới hạn không ảnh hưởng việc đọc trang.",
+        "Lượt xem gộp theo ngày để vẽ biểu đồ ở Dashboard."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [
+    {
+      "when": "Không có bài khớp bộ lọc",
+      "text": "Không có bài nào khớp với bộ lọc"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Khách truy cập",
+      "access": "Xem toàn bộ, không cần tài khoản"
+    }
+  ],
+  "nonFunctional": [
+    "Trang dựng phía server (Next.js), nội dung đọc được khi tắt JavaScript.",
+    "Hiển thị tốt ở bề ngang điện thoại 360px, không cuộn ngang.",
+    "Ảnh có văn bản thay thế (alt); ảnh thiếu thì hiện khung giữ chỗ cùng tỉ lệ.",
+    "Mọi trang có breadcrumb và thẻ tiêu đề riêng."
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/articles?type=culture",
+      "desc": "Danh sách: category, q, featured, page, limit"
+    },
+    {
+      "method": "GET",
+      "path": "/articles/:slug",
+      "desc": "Chi tiết bài và bài liên quan"
+    },
+    {
+      "method": "POST",
+      "path": "/views/article/:id",
+      "desc": "Cộng lượt xem"
+    }
+  ],
+  "notes": [],
+  "screens": [
+    {
+      "id": "CULT-SC-01",
+      "name": "Danh sách bài văn hóa",
+      "route": "/van-hoa",
+      "purpose": "Bài văn hóa mới nhất trước.",
+      "elements": [
+        {
+          "label": "Breadcrumb",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Trang chủ › Bài văn hóa; mục cuối là trang hiện tại, không bấm được"
+        },
+        {
+          "label": "Tiêu đề trang và lời dẫn",
+          "kind": "Tiêu đề",
+          "data": "cố định trong code",
+          "rules": "Thẻ title của tab trình duyệt trùng tiêu đề trang"
+        },
+        {
+          "label": "Ô tìm kiếm",
+          "kind": "Ô nhập",
+          "data": "q (URL)",
+          "rules": "Placeholder \"Tìm theo tiêu đề\"; Enter hoặc nút tìm để áp dụng; không phân biệt hoa thường và dấu",
+          "required": false
+        },
+        {
+          "label": "Chuyên mục",
+          "kind": "Ô chọn",
+          "data": "category (URL)",
+          "rules": "Mục đầu \"Tất cả\"; danh mục của bài văn hóa; đổi là áp dụng ngay và về trang 1",
+          "required": false
+        },
+        {
+          "label": "Xóa bộ lọc",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Chỉ hiện khi đang có bộ lọc hoặc từ khóa; bấm là bỏ hết và về trang 1"
+        },
+        {
+          "label": "Số kết quả",
+          "kind": "Chữ phụ",
+          "data": "meta.total",
+          "rules": "\"Tìm thấy N <đơn vị>\" (ví dụ \"Tìm thấy 12 điểm đến\"); số dạng 1.234; aria-live để trình đọc màn hình báo khi đổi bộ lọc"
+        },
+        {
+          "label": "Lưới thẻ",
+          "kind": "Danh sách",
+          "data": "GET danh sách",
+          "rules": "3 cột màn hình rộng, 2 cột máy tính bảng, 1 cột điện thoại; mỗi thẻ gồm các trường bên dưới"
+        },
+        {
+          "label": "Thẻ › Ảnh bìa",
+          "kind": "Ảnh",
+          "data": "coverImageUrl",
+          "rules": "alt \"Ảnh <tiêu đề bài>\"; thiếu ảnh thì hiện khung giữ chỗ cùng tỉ lệ"
+        },
+        {
+          "label": "Thẻ › Nhãn danh mục",
+          "kind": "Nhãn",
+          "data": "category.name",
+          "rules": "Chỉ hiện khi có danh mục"
+        },
+        {
+          "label": "Thẻ › Tiêu đề bài",
+          "kind": "Tiêu đề",
+          "data": "title",
+          "rules": "Bấm mở trang chi tiết"
+        },
+        {
+          "label": "Thẻ › Mô tả ngắn",
+          "kind": "Chữ",
+          "data": "excerpt",
+          "rules": "Tối đa 3 dòng"
+        },
+        {
+          "label": "Thẻ › Ngày đăng · Tác giả",
+          "kind": "Chữ phụ",
+          "data": "publishedAt, author.fullName",
+          "rules": "Ngày dd/mm/yyyy theo giờ Việt Nam; thiếu tác giả hiện \"Ban biên tập\""
+        },
+        {
+          "label": "Trạng thái rỗng",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Không có bài nào khớp với bộ lọc\" – \"Thử bỏ bớt điều kiện lọc hoặc dùng từ khóa khác.\""
+        },
+        {
+          "label": "Đang tải",
+          "kind": "Khung chờ",
+          "data": "",
+          "rules": "Khung xám giữ chỗ cùng bố cục lưới"
+        },
+        {
+          "label": "Phân trang",
+          "kind": "Điều hướng",
+          "data": "meta.page, meta.totalPages",
+          "rules": "Ẩn khi chỉ có 1 trang; nút trang trước/sau và số trang; giữ nguyên bộ lọc trên URL"
+        }
+      ]
+    },
+    {
+      "id": "CULT-SC-02",
+      "name": "Chi tiết bài văn hóa",
+      "route": "/van-hoa/[slug]",
+      "purpose": "Nội dung một bài viết.",
+      "elements": [
+        {
+          "label": "Breadcrumb",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Trang chủ › Văn hóa › <tiêu đề bài>; mục cuối là trang hiện tại, không bấm được"
+        },
+        {
+          "label": "Nhãn danh mục",
+          "kind": "Nhãn",
+          "data": "category.name",
+          "rules": "Chỉ hiện khi có danh mục"
+        },
+        {
+          "label": "Tiêu đề bài",
+          "kind": "Tiêu đề H1",
+          "data": "title",
+          "rules": ""
+        },
+        {
+          "label": "Mô tả ngắn",
+          "kind": "Chữ dẫn",
+          "data": "excerpt",
+          "rules": ""
+        },
+        {
+          "label": "Ngày đăng · Tác giả · Lượt xem",
+          "kind": "Chữ phụ",
+          "data": "publishedAt, author.fullName, viewCount",
+          "rules": "Ngày dd/mm/yyyy theo giờ Việt Nam; thiếu tác giả hiện \"Ban biên tập\"; lượt xem dạng 1.234"
+        },
+        {
+          "label": "Chia sẻ bài này",
+          "kind": "Nút",
+          "data": "URL trang",
+          "rules": "Nút Facebook (mở tab mới) và nút chép liên kết; chép xong báo đã chép"
+        },
+        {
+          "label": "Ảnh bìa",
+          "kind": "Ảnh",
+          "data": "coverImageUrl",
+          "rules": "alt \"Ảnh <tiêu đề bài>\"; thiếu ảnh thì hiện khung giữ chỗ cùng tỉ lệ"
+        },
+        {
+          "label": "Nội dung",
+          "kind": "Văn bản",
+          "data": "contentHtml",
+          "rules": ""
+        },
+        {
+          "label": "Từ khóa",
+          "kind": "Nhãn",
+          "data": "tags[]",
+          "rules": "Hiện \"Từ khóa:\" kèm các nhãn; ẩn khi không có"
+        },
+        {
+          "label": "Bài viết liên quan",
+          "kind": "Lưới thẻ",
+          "data": "bài cùng loại mới nhất",
+          "rules": "Ảnh, tiêu đề, mô tả; không gồm chính nó"
+        }
+      ]
+    }
+  ]
+}

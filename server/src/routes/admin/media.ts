@@ -3,6 +3,7 @@ import multer from "multer";
 import { v2 as cloudinary } from "cloudinary";
 import { env } from "../../config/env";
 import { prisma } from "../../config/prisma";
+import { searchOn } from "../../utils/public-filters";
 import { ApiError, buildMeta, readPaging, sendData, serialize } from "../../utils/api";
 import { requireAuth } from "../../middleware/auth";
 import { requireAdmin } from "../../middleware/rbac";
@@ -47,14 +48,7 @@ mediaRouter.get("/", async (req, res, next) => {
     const where = {
       deletedAt: null,
       ...(type ? { type: type as never } : {}),
-      ...(q
-        ? {
-            OR: [
-              { fileName: { contains: q, mode: "insensitive" as const } },
-              { altText: { contains: q, mode: "insensitive" as const } },
-            ],
-          }
-        : {}),
+      ...((await searchOn("media", ["fileName", "altText"], q)) ?? {}),
     };
 
     const [items, total, usage] = await Promise.all([
@@ -127,6 +121,85 @@ mediaRouter.post("/upload", upload.single("file"), async (req, res, next) => {
     });
 
     sendData(res, serialize(media), undefined, 201);
+  } catch (error) {
+    next(error);
+  }
+});
+
+/* ---------- Ảnh đang được dùng ở đâu ---------- */
+
+export interface MediaUsage {
+  /** Loại nội dung, để web dựng liên kết tới trang sửa. */
+  type: "article" | "destination" | "food" | "event" | "course" | "album" | "category" | "banner";
+  id: string;
+  title: string;
+  /** Ảnh được dùng làm gì ở nội dung đó. */
+  as: string;
+}
+
+/**
+ * Tìm mọi nội dung (chưa xóa) đang dùng ảnh: ảnh bìa, ảnh chia sẻ, ảnh chèn
+ * trong nội dung, ảnh trong album, ảnh banner. Web hiện danh sách này trong
+ * hộp xác nhận trước khi xóa — xóa ảnh là xóa luôn file trên Cloudinary, các
+ * chỗ đang dùng sẽ mất ảnh.
+ */
+async function findMediaUsages(media: { id: string; url: string }): Promise<MediaUsage[]> {
+  const url = media.url;
+  const alive = { deletedAt: null };
+  const contentMatch = (extra: Record<string, unknown>[] = []) => ({
+    ...alive,
+    OR: [{ coverImageUrl: url }, { ogImageUrl: url }, { contentHtml: { contains: url } }, ...extra],
+  });
+  const usedAs = (row: { coverImageUrl?: string | null; ogImageUrl?: string | null }) =>
+    row.coverImageUrl === url ? "Ảnh bìa" : row.ogImageUrl === url ? "Ảnh chia sẻ" : "Ảnh trong nội dung";
+  const pick = { id: true, coverImageUrl: true, ogImageUrl: true } as const;
+
+  const [articles, destinations, foods, events, courses, albums, inAlbums, categories, banners] =
+    await Promise.all([
+      prisma.article.findMany({ where: contentMatch(), select: { ...pick, title: true, type: true } }),
+      prisma.destination.findMany({ where: contentMatch(), select: { ...pick, name: true } }),
+      prisma.food.findMany({ where: contentMatch(), select: { ...pick, name: true } }),
+      prisma.event.findMany({ where: contentMatch(), select: { ...pick, name: true } }),
+      prisma.learningCourse.findMany({
+        where: { ...alive, OR: [{ coverImageUrl: url }, { ogImageUrl: url }] },
+        select: { ...pick, title: true },
+      }),
+      prisma.album.findMany({
+        where: { ...alive, OR: [{ coverImageUrl: url }, { ogImageUrl: url }] },
+        select: { ...pick, title: true },
+      }),
+      prisma.albumMedia.findMany({
+        where: { mediaId: media.id, album: alive },
+        select: { album: { select: { id: true, title: true } } },
+      }),
+      prisma.category.findMany({ where: { ...alive, coverImageUrl: url }, select: { id: true, name: true } }),
+      prisma.banner.findMany({
+        where: { ...alive, OR: [{ imageUrl: url }, { mobileImageUrl: url }] },
+        select: { id: true, title: true, imageUrl: true },
+      }),
+    ]);
+
+  return [
+    ...articles.map((x) => ({ type: "article" as const, id: x.id, title: x.title, as: usedAs(x) })),
+    ...destinations.map((x) => ({ type: "destination" as const, id: x.id, title: x.name, as: usedAs(x) })),
+    ...foods.map((x) => ({ type: "food" as const, id: x.id, title: x.name, as: usedAs(x) })),
+    ...events.map((x) => ({ type: "event" as const, id: x.id, title: x.name, as: usedAs(x) })),
+    ...courses.map((x) => ({ type: "course" as const, id: x.id, title: x.title, as: usedAs(x) })),
+    ...albums.map((x) => ({ type: "album" as const, id: x.id, title: x.title, as: usedAs(x) })),
+    ...inAlbums.map((x) => ({ type: "album" as const, id: x.album.id, title: x.album.title, as: "Ảnh trong album" })),
+    ...categories.map((x) => ({ type: "category" as const, id: x.id, title: x.name, as: "Ảnh danh mục" })),
+    ...banners.map((x) => ({
+      type: "banner" as const, id: x.id, title: x.title,
+      as: x.imageUrl === url ? "Ảnh banner (máy tính)" : "Ảnh banner (điện thoại)",
+    })),
+  ];
+}
+
+mediaRouter.get("/:id/usages", async (req, res, next) => {
+  try {
+    const media = await prisma.media.findFirst({ where: { id: req.params.id, deletedAt: null } });
+    if (!media) throw ApiError.notFound("Không tìm thấy file này");
+    sendData(res, await findMediaUsages(media));
   } catch (error) {
     next(error);
   }

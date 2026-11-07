@@ -1,0 +1,250 @@
+{
+  "code": "AD-BAN",
+  "name": "Quản trị — Banner",
+  "version": "1.3",
+  "updatedAt": "2026-11-07",
+  "summary": "Quản lý ảnh banner theo vị trí và khoảng thời gian hiện.",
+  "actors": [
+    "Cộng tác viên (editor)",
+    "Quản trị viên (admin)",
+    "Quản trị cấp cao (super_admin)"
+  ],
+  "preconditions": [
+    "Đã đăng nhập khu quản trị"
+  ],
+  "requirements": [
+    {
+      "id": "AD-BAN-FR-01",
+      "title": "Danh sách banner",
+      "priority": "Bắt buộc",
+      "description": "Liệt kê banner kèm vị trí, thứ tự, trạng thái bật/tắt.",
+      "rules": [
+        "Tìm kiếm theo tên/tiêu đề, lọc theo trạng thái, phân trang 20 dòng. Tìm theo từ khóa không phân biệt hoa thường và dấu tiếng Việt (\"son doong\" khớp \"Sơn Đoòng\").",
+        "Xóa có hộp xác nhận \"Chuyển vào thùng rác?\"; xóa là xóa mềm, khôi phục được ở Thùng rác.",
+        "Không có kết quả: \"Thử bỏ bớt bộ lọc, hoặc thêm nội dung mới.\""
+      ]
+    },
+    {
+      "id": "AD-BAN-FR-02",
+      "title": "Thêm và sửa banner",
+      "priority": "Bắt buộc",
+      "description": "Form gồm tiêu đề, dòng phụ, ảnh máy tính, ảnh điện thoại, liên kết, vị trí, thứ tự, bật/tắt, thời gian hiện.",
+      "rules": [
+        "Tắt \"Đang bật\" là ẩn khỏi website ngay, không cần xóa.",
+        "Website chỉ hiện banner đang bật và nằm trong khoảng Bắt đầu hiện – Ngừng hiện (để trống là không giới hạn)."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [
+    {
+      "when": "Bỏ trống tiêu đề",
+      "text": "Vui lòng nhập tiêu đề banner"
+    },
+    {
+      "when": "Ngừng hiện trước Bắt đầu hiện",
+      "text": "Ngày kết thúc phải sau ngày bắt đầu"
+    },
+    {
+      "when": "Liên kết sai",
+      "text": "Liên kết cần dạng đầy đủ, ví dụ https://…"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Cộng tác viên",
+      "access": "Không thấy mục Banner; API tạo/sửa/xóa trả 403"
+    },
+    {
+      "role": "Quản trị viên trở lên",
+      "access": "Toàn quyền banner"
+    }
+  ],
+  "nonFunctional": [
+    "Đã sửa 07/11/2026: server chặn Cộng tác viên tạo/sửa (requireAdmin), không chỉ ẩn ở menu.",
+    "Chỉ vào được khi đã đăng nhập; mọi API quản trị kiểm tra token và vai trò ở server, ẩn nút ở giao diện chỉ là phụ.",
+    "Lỗi từ server hiện bằng thông báo nổi màu đỏ (toast) hoặc khung lỗi đỏ kèm nút \"Thử lại\"; thành công hiện toast trắng.",
+    "Ô bắt buộc có dấu * đỏ; lỗi hiện ngay dưới ô bằng chữ đỏ, viền ô đỏ.",
+    "Dùng được ở bề ngang điện thoại: sidebar gập vào nút \"Mở menu quản trị\"."
+  ],
+  "api": [
+    {
+      "method": "GET/POST",
+      "path": "/api/v1/admin/banners",
+      "desc": "Danh sách (mọi vai trò), tạo (admin trở lên)"
+    },
+    {
+      "method": "PATCH/DELETE",
+      "path": "/api/v1/admin/banners/:id",
+      "desc": "Sửa, xóa mềm (admin trở lên)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/banners?position=",
+      "desc": "Banner đang hiện cho website"
+    }
+  ],
+  "notes": [
+    "Trang chủ dùng banner home_hero làm hero và home_middle làm dải giữa trang (xem HOME)."
+  ],
+  "screens": [
+    {
+      "id": "AD-BAN-SC-01",
+      "name": "Danh sách banner",
+      "route": "/admin/banners",
+      "purpose": "Tìm, lọc và quản lý banner.",
+      "elements": [
+        {
+          "label": "Tiêu đề trang và mô tả",
+          "kind": "Tiêu đề",
+          "data": "cố định",
+          "rules": ""
+        },
+        {
+          "label": "Thêm banner",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Mở trang tạo mới"
+        },
+        {
+          "label": "Ô tìm kiếm",
+          "kind": "Ô nhập",
+          "data": "q",
+          "rules": "Placeholder \"Tìm theo tiêu đề banner\"; không phân biệt hoa thường và dấu",
+          "required": false
+        },
+        {
+          "label": "Cột Tiêu đề",
+          "kind": "Cột bảng",
+          "data": "title",
+          "rules": "Bấm mở trang sửa"
+        },
+        {
+          "label": "Cột Vị trí",
+          "kind": "Cột bảng",
+          "data": "position",
+          "rules": "Đầu trang chủ / Giữa trang chủ / Cột bên"
+        },
+        {
+          "label": "Cột Thứ tự",
+          "kind": "Cột bảng",
+          "data": "sortOrder",
+          "rules": ""
+        },
+        {
+          "label": "Cột Trạng thái",
+          "kind": "Cột bảng",
+          "data": "isActive",
+          "rules": "Đang bật / Đang tắt"
+        },
+        {
+          "label": "Cột Khoảng hiện",
+          "kind": "Cột bảng",
+          "data": "startAt, endAt",
+          "rules": "\"dd/mm/yyyy – dd/mm/yyyy\"; thiếu ngày bắt đầu là \"ngay\", thiếu ngày kết thúc là \"không giới hạn\"; trống cả hai: \"Luôn hiện\""
+        },
+        {
+          "label": "Cột thao tác",
+          "kind": "Nút biểu tượng",
+          "data": "",
+          "rules": "Sửa (mọi vai trò); Chuyển vào thùng rác (chỉ Quản trị viên trở lên)"
+        },
+        {
+          "label": "Phân trang",
+          "kind": "Điều hướng",
+          "data": "meta",
+          "rules": "20 dòng mỗi trang; \"N banner\""
+        },
+        {
+          "label": "Trạng thái rỗng",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Thử bỏ bớt bộ lọc, hoặc thêm nội dung mới.\""
+        }
+      ]
+    },
+    {
+      "id": "AD-BAN-SC-02",
+      "name": "Thêm / sửa banner",
+      "route": "/admin/banners/new · /admin/banners/[id]/edit",
+      "purpose": "Form banner (một trang, không chia tab).",
+      "elements": [
+        {
+          "label": "Quay lại danh sách",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": ""
+        },
+        {
+          "label": "Tạo banner / Lưu thay đổi",
+          "kind": "Nút",
+          "data": "",
+          "rules": ""
+        },
+        {
+          "label": "Tiêu đề",
+          "kind": "Ô nhập",
+          "data": "title",
+          "rules": "1–100 ký tự; trống \"Vui lòng nhập tiêu đề banner\"",
+          "required": true
+        },
+        {
+          "label": "Dòng phụ",
+          "kind": "Ô nhập",
+          "data": "subtitle",
+          "rules": "Tối đa 200 ký tự; \"Câu ngắn dưới tiêu đề…\"",
+          "required": false
+        },
+        {
+          "label": "Ảnh máy tính",
+          "kind": "Ảnh / tải lên",
+          "data": "imageUrl",
+          "rules": "",
+          "required": false
+        },
+        {
+          "label": "Ảnh điện thoại",
+          "kind": "Ảnh / tải lên",
+          "data": "mobileImageUrl",
+          "rules": "Dùng dưới 768px",
+          "required": false
+        },
+        {
+          "label": "Liên kết khi bấm vào",
+          "kind": "Ô nhập URL",
+          "data": "linkUrl",
+          "rules": "Placeholder https://nguoiquangbinh.vn/diem-den/…; sai \"Liên kết cần dạng đầy đủ, ví dụ https://…\"; trống thì không bấm được",
+          "required": false
+        },
+        {
+          "label": "Vị trí",
+          "kind": "Ô chọn",
+          "data": "position",
+          "rules": "Đầu trang chủ (home_hero) / Giữa trang chủ (home_middle) / Cột bên (sidebar)",
+          "required": true
+        },
+        {
+          "label": "Thứ tự",
+          "kind": "Ô số",
+          "data": "sortOrder",
+          "rules": "0–9999, số nhỏ hiện trước",
+          "required": false
+        },
+        {
+          "label": "Đang bật",
+          "kind": "Ô đánh dấu",
+          "data": "isActive",
+          "rules": "\"Tắt là ẩn khỏi website ngay, không cần xóa.\"",
+          "required": false
+        },
+        {
+          "label": "Bắt đầu hiện / Ngừng hiện",
+          "kind": "Ô ngày giờ",
+          "data": "startAt, endAt",
+          "rules": "Trống là hiện ngay / hiện mãi; Ngừng trước Bắt đầu: \"Ngày kết thúc phải sau ngày bắt đầu\"",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

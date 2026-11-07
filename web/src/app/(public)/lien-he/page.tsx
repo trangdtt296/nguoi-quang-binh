@@ -36,7 +36,7 @@ export default async function Page() {
         <div className="min-w-0 flex-[999_1_480px] rounded-[12px] border border-line bg-surface p-6 md:p-8">
           <h2 className="text-[20px] font-semibold">Gửi tin nhắn</h2>
           <p className="mt-2 mb-7 text-[15px] leading-relaxed text-muted">
-            Điền vào form dưới đây. Những ô có dấu <span className="text-ink">*</span> là
+            Điền vào form dưới đây. Những ô có dấu <span className="text-danger">*</span> là
             bắt buộc.
           </p>
           <ContactForm />

@@ -1,0 +1,261 @@
+{
+  "code": "FOOD",
+  "name": "Ẩm thực",
+  "version": "1.1",
+  "updatedAt": "2026-11-07",
+  "summary": "Giới thiệu đặc sản Quảng Bình: món gì, ngon vào mùa nào, câu chuyện nguồn gốc và ăn ở đâu.",
+  "actors": [
+    "Khách truy cập (không cần đăng nhập)"
+  ],
+  "preconditions": [],
+  "requirements": [
+    {
+      "id": "FOOD-FR-01",
+      "title": "Danh sách món ăn",
+      "priority": "Bắt buộc",
+      "description": "Trang /am-thuc hiện món ăn dạng lưới thẻ, mỗi thẻ có ảnh bìa, tên và mô tả ngắn, bấm vào mở trang chi tiết.",
+      "rules": [
+        "Chỉ hiện nội dung có trạng thái Xuất bản, thời điểm xuất bản đã tới và chưa bị xóa (server/src/utils/public-filters.ts).",
+        "Phân trang 12 mục mỗi trang; tham số page trên URL, page không hợp lệ coi như trang 1; server giới hạn tối đa 50 mục mỗi lần gọi.",
+        "Bộ lọc \"Phân loại\" theo nhóm món (danh mục loại food, lấy từ API), nằm trên URL (category).",
+        "Không có món trong phân loại thì hiện \"Chưa có món nào trong phân loại này\"."
+      ]
+    },
+    {
+      "id": "FOOD-FR-02",
+      "title": "Trang chi tiết món ăn",
+      "priority": "Bắt buộc",
+      "description": "Trang /am-thuc/[slug] hiện đầy đủ nội dung của một món ăn.",
+      "rules": [
+        "Hiện ảnh bìa, tên, mô tả, nội dung chi tiết, khối \"Thông tin nhanh\" (phân loại, mùa ngon nhất) và \"Câu chuyện món ăn\".",
+        "Khối \"Món khác\" gợi ý món nổi bật khác.",
+        "Đường dẫn (slug) không tồn tại hoặc nội dung chưa xuất bản thì hiện trang 404 và tiêu đề tab báo không tìm thấy."
+      ]
+    },
+    {
+      "id": "FOOD-FR-03",
+      "title": "Chia sẻ",
+      "priority": "Nên có",
+      "description": "Trang chi tiết có khối \"Chia sẻ bài này\": chia sẻ lên Facebook và chép liên kết.",
+      "rules": [
+        "Chép liên kết thành công thì báo đã chép; trình duyệt chặn clipboard thì không làm vỡ trang."
+      ]
+    },
+    {
+      "id": "FOOD-FR-04",
+      "title": "Ghi nhận lượt xem",
+      "priority": "Nên có",
+      "description": "Mỗi lần mở trang chi tiết gửi POST /views/:type/:id để cộng lượt xem.",
+      "rules": [
+        "Server giới hạn 30 lượt ghi / phút / IP; vượt giới hạn không ảnh hưởng việc đọc trang.",
+        "Lượt xem gộp theo ngày để vẽ biểu đồ ở Dashboard."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [
+    {
+      "when": "Phân loại rỗng",
+      "text": "Chưa có món nào trong phân loại này"
+    },
+    {
+      "when": "Slug không tồn tại",
+      "text": "Không tìm thấy món ăn"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Khách truy cập",
+      "access": "Xem toàn bộ, không cần tài khoản"
+    }
+  ],
+  "nonFunctional": [
+    "Trang dựng phía server (Next.js), nội dung đọc được khi tắt JavaScript.",
+    "Hiển thị tốt ở bề ngang điện thoại 360px, không cuộn ngang.",
+    "Ảnh có văn bản thay thế (alt); ảnh thiếu thì hiện khung giữ chỗ cùng tỉ lệ.",
+    "Mọi trang có breadcrumb và thẻ tiêu đề riêng."
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/foods",
+      "desc": "Danh sách: category, featured, page, limit"
+    },
+    {
+      "method": "GET",
+      "path": "/foods/:slug",
+      "desc": "Chi tiết món"
+    },
+    {
+      "method": "POST",
+      "path": "/views/food/:id",
+      "desc": "Cộng lượt xem"
+    }
+  ],
+  "notes": [
+    "Form quản trị cho nhập \"Ăn ở đâu\" (tên quán – địa chỉ) nhưng trang chi tiết món ăn chưa hiển thị phần này (web/src/app/(public)/am-thuc/[slug]/page.tsx) — cần thêm khối \"Ăn ở đâu\" hoặc bỏ ô nhập."
+  ],
+  "screens": [
+    {
+      "id": "FOOD-SC-01",
+      "name": "Danh sách món ăn",
+      "route": "/am-thuc",
+      "purpose": "Đặc sản Quảng Bình.",
+      "elements": [
+        {
+          "label": "Breadcrumb",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Trang chủ › Món ăn; mục cuối là trang hiện tại, không bấm được"
+        },
+        {
+          "label": "Tiêu đề trang và lời dẫn",
+          "kind": "Tiêu đề",
+          "data": "cố định trong code",
+          "rules": "Thẻ title của tab trình duyệt trùng tiêu đề trang"
+        },
+        {
+          "label": "Phân loại",
+          "kind": "Ô chọn",
+          "data": "category (URL)",
+          "rules": "Mục đầu \"Tất cả\"; danh mục loại food; đổi là áp dụng ngay và về trang 1",
+          "required": false
+        },
+        {
+          "label": "Xóa bộ lọc",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Chỉ hiện khi đang có bộ lọc hoặc từ khóa; bấm là bỏ hết và về trang 1"
+        },
+        {
+          "label": "Số kết quả",
+          "kind": "Chữ phụ",
+          "data": "meta.total",
+          "rules": "\"Tìm thấy N <đơn vị>\" (ví dụ \"Tìm thấy 12 điểm đến\"); số dạng 1.234; aria-live để trình đọc màn hình báo khi đổi bộ lọc"
+        },
+        {
+          "label": "Lưới thẻ",
+          "kind": "Danh sách",
+          "data": "GET danh sách",
+          "rules": "3 cột màn hình rộng, 2 cột máy tính bảng, 1 cột điện thoại; mỗi thẻ gồm các trường bên dưới"
+        },
+        {
+          "label": "Thẻ › Ảnh bìa",
+          "kind": "Ảnh",
+          "data": "coverImageUrl",
+          "rules": "alt \"Ảnh <tên món>\"; thiếu ảnh thì hiện khung giữ chỗ cùng tỉ lệ"
+        },
+        {
+          "label": "Thẻ › Nhãn danh mục",
+          "kind": "Nhãn",
+          "data": "category.name",
+          "rules": "Chỉ hiện khi có danh mục"
+        },
+        {
+          "label": "Thẻ › Tên món",
+          "kind": "Tiêu đề",
+          "data": "name",
+          "rules": "Bấm mở trang chi tiết"
+        },
+        {
+          "label": "Thẻ › Mô tả ngắn",
+          "kind": "Chữ",
+          "data": "summary",
+          "rules": "Tối đa 3 dòng"
+        },
+        {
+          "label": "Thẻ › Mùa ngon",
+          "kind": "Chữ phụ",
+          "data": "season",
+          "rules": "Ẩn khi trống"
+        },
+        {
+          "label": "Trạng thái rỗng",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Chưa có món nào trong phân loại này\""
+        },
+        {
+          "label": "Đang tải",
+          "kind": "Khung chờ",
+          "data": "",
+          "rules": "Khung xám giữ chỗ cùng bố cục lưới"
+        },
+        {
+          "label": "Phân trang",
+          "kind": "Điều hướng",
+          "data": "meta.page, meta.totalPages",
+          "rules": "Ẩn khi chỉ có 1 trang; nút trang trước/sau và số trang; giữ nguyên bộ lọc trên URL"
+        }
+      ]
+    },
+    {
+      "id": "FOOD-SC-02",
+      "name": "Chi tiết món ăn",
+      "route": "/am-thuc/[slug]",
+      "purpose": "Món gì, ngon mùa nào, câu chuyện.",
+      "elements": [
+        {
+          "label": "Breadcrumb",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Trang chủ › Ẩm thực › <tên món>; mục cuối là trang hiện tại, không bấm được"
+        },
+        {
+          "label": "Nhãn danh mục",
+          "kind": "Nhãn",
+          "data": "category.name",
+          "rules": "Chỉ hiện khi có danh mục"
+        },
+        {
+          "label": "Tên món",
+          "kind": "Tiêu đề H1",
+          "data": "name",
+          "rules": ""
+        },
+        {
+          "label": "Mô tả ngắn",
+          "kind": "Chữ dẫn",
+          "data": "summary",
+          "rules": ""
+        },
+        {
+          "label": "Chia sẻ bài này",
+          "kind": "Nút",
+          "data": "URL trang",
+          "rules": "Nút Facebook (mở tab mới) và nút chép liên kết; chép xong báo đã chép"
+        },
+        {
+          "label": "Ảnh bìa",
+          "kind": "Ảnh",
+          "data": "coverImageUrl",
+          "rules": "alt \"Ảnh <tên món>\"; thiếu ảnh thì hiện khung giữ chỗ cùng tỉ lệ"
+        },
+        {
+          "label": "Nội dung",
+          "kind": "Văn bản",
+          "data": "contentHtml",
+          "rules": ""
+        },
+        {
+          "label": "Thông tin nhanh › Mùa, Phân loại",
+          "kind": "Danh sách nhãn – giá trị",
+          "data": "season, category.name",
+          "rules": "Ẩn dòng trống"
+        },
+        {
+          "label": "Câu chuyện món ăn",
+          "kind": "Khối chữ",
+          "data": "originStory",
+          "rules": "Chỉ khi có"
+        },
+        {
+          "label": "Món khác",
+          "kind": "Lưới thẻ",
+          "data": "món nổi bật khác",
+          "rules": ""
+        }
+      ]
+    }
+  ]
+}

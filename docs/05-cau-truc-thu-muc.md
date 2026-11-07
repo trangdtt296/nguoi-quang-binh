@@ -166,9 +166,16 @@ Bảng màu theo hướng **mệnh Thủy** (chủ website sinh 1996 — Bính T
 --color-line:        #e4e7ea;
 --color-surface:     #ffffff;
 --color-surface-alt: #f7f8f9;
+
+/* Báo lỗi — ngoại lệ duy nhất có màu */
+--color-danger:      #b91c1c;   /* chữ lỗi, icon lỗi, viền ô lỗi, dấu * bắt buộc */
+--color-danger-50:   #fef2f2;   /* nền khung lỗi */
+--color-danger-200:  #fecaca;   /* viền khung lỗi */
 ```
 
 Cách dùng: nền trắng là chủ đạo, chữ đen, các khối nhấn dùng nền gần đen `--color-abyss` với chữ trắng; bạc dùng cho nền ảnh giữ chỗ, đường viền và nhãn phụ. Toàn trang không có màu rực, nên **hình ảnh trở thành nguồn màu duy nhất** — đúng tinh thần tạp chí. Hệ quả: ảnh phải đẹp và được cắt đúng tỉ lệ, vì không còn màu nền nào đỡ cho nó.
+
+Ngoại lệ là **màu đỏ báo lỗi** (`danger`): chỉ dùng cho thông báo lỗi, icon lỗi, viền ô nhập bị lỗi và dấu `*` của ô bắt buộc — không dùng làm màu trang trí. Đỏ là quy ước người dùng nhận ra ngay, nên lỗi không bị lẫn vào chữ thường.
 
 **Hai lưu ý khi code:**
 

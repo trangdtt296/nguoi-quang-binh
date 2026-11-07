@@ -1,0 +1,182 @@
+{
+  "code": "GAL",
+  "name": "Thư viện ảnh",
+  "version": "1.1",
+  "updatedAt": "2026-11-07",
+  "summary": "Album ảnh về Quảng Bình; xem ảnh lớn từng tấm.",
+  "actors": [
+    "Khách truy cập (không cần đăng nhập)"
+  ],
+  "preconditions": [],
+  "requirements": [
+    {
+      "id": "GAL-FR-01",
+      "title": "Danh sách album",
+      "priority": "Bắt buộc",
+      "description": "/thu-vien hiện album theo thứ tự hiển thị (số nhỏ trước) rồi mới nhất.",
+      "rules": [
+        "Chỉ hiện nội dung có trạng thái Xuất bản, thời điểm xuất bản đã tới và chưa bị xóa (server/src/utils/public-filters.ts).",
+        "Chưa có album: \"Chưa có album nào được đăng\"."
+      ]
+    },
+    {
+      "id": "GAL-FR-02",
+      "title": "Trang album",
+      "priority": "Bắt buộc",
+      "description": "/thu-vien/[slug] hiện lưới ảnh theo thứ tự đã sắp trong Quản trị.",
+      "rules": [
+        "Đường dẫn (slug) không tồn tại hoặc nội dung chưa xuất bản thì hiện trang 404 và tiêu đề tab báo không tìm thấy."
+      ]
+    },
+    {
+      "id": "GAL-FR-03",
+      "title": "Xem ảnh lớn",
+      "priority": "Bắt buộc",
+      "description": "Bấm ảnh mở chế độ xem lớn có nút \"Ảnh trước\", \"Ảnh sau\".",
+      "rules": [
+        "Phím ← → chuyển ảnh, Esc đóng.",
+        "Ảnh có alt lấy từ mô tả ảnh trong thư viện media."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [],
+  "permissions": [
+    {
+      "role": "Khách truy cập",
+      "access": "Xem toàn bộ, không cần tài khoản"
+    }
+  ],
+  "nonFunctional": [
+    "Trang dựng phía server (Next.js), nội dung đọc được khi tắt JavaScript.",
+    "Hiển thị tốt ở bề ngang điện thoại 360px, không cuộn ngang.",
+    "Ảnh có văn bản thay thế (alt); ảnh thiếu thì hiện khung giữ chỗ cùng tỉ lệ.",
+    "Mọi trang có breadcrumb và thẻ tiêu đề riêng."
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/albums",
+      "desc": "Danh sách album"
+    },
+    {
+      "method": "GET",
+      "path": "/albums/:slug",
+      "desc": "Album và ảnh"
+    },
+    {
+      "method": "POST",
+      "path": "/views/album/:id",
+      "desc": "Ghi lượt xem theo ngày"
+    }
+  ],
+  "notes": [],
+  "screens": [
+    {
+      "id": "GAL-SC-01",
+      "name": "Danh sách album",
+      "route": "/thu-vien",
+      "purpose": "Album ảnh.",
+      "elements": [
+        {
+          "label": "Breadcrumb",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Trang chủ › Album; mục cuối là trang hiện tại, không bấm được"
+        },
+        {
+          "label": "Tiêu đề trang và lời dẫn",
+          "kind": "Tiêu đề",
+          "data": "cố định trong code",
+          "rules": "Thẻ title của tab trình duyệt trùng tiêu đề trang"
+        },
+        {
+          "label": "Số kết quả",
+          "kind": "Chữ phụ",
+          "data": "meta.total",
+          "rules": "\"Tìm thấy N <đơn vị>\" (ví dụ \"Tìm thấy 12 điểm đến\"); số dạng 1.234; aria-live để trình đọc màn hình báo khi đổi bộ lọc"
+        },
+        {
+          "label": "Lưới thẻ",
+          "kind": "Danh sách",
+          "data": "GET danh sách",
+          "rules": "3 cột màn hình rộng, 2 cột máy tính bảng, 1 cột điện thoại; mỗi thẻ gồm các trường bên dưới"
+        },
+        {
+          "label": "Thẻ › Ảnh bìa",
+          "kind": "Ảnh",
+          "data": "coverImageUrl",
+          "rules": "alt \"Ảnh <tên album>\"; thiếu ảnh thì hiện khung giữ chỗ cùng tỉ lệ"
+        },
+        {
+          "label": "Thẻ › Tên album",
+          "kind": "Tiêu đề",
+          "data": "title",
+          "rules": ""
+        },
+        {
+          "label": "Thẻ › Số ảnh · ngày đăng",
+          "kind": "Chữ phụ",
+          "data": "items.length, publishedAt",
+          "rules": "\"N ảnh · dd/mm/yyyy\""
+        },
+        {
+          "label": "Trạng thái rỗng",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Chưa có album nào được đăng\""
+        },
+        {
+          "label": "Đang tải",
+          "kind": "Khung chờ",
+          "data": "",
+          "rules": "Khung xám giữ chỗ cùng bố cục lưới"
+        },
+        {
+          "label": "Phân trang",
+          "kind": "Điều hướng",
+          "data": "meta.page, meta.totalPages",
+          "rules": "Ẩn khi chỉ có 1 trang; nút trang trước/sau và số trang; giữ nguyên bộ lọc trên URL"
+        }
+      ]
+    },
+    {
+      "id": "GAL-SC-02",
+      "name": "Trang album",
+      "route": "/thu-vien/[slug]",
+      "purpose": "Xem ảnh trong album.",
+      "elements": [
+        {
+          "label": "Breadcrumb",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Trang chủ › Thư viện › <tên album>; mục cuối là trang hiện tại, không bấm được"
+        },
+        {
+          "label": "Tên album",
+          "kind": "Tiêu đề H1",
+          "data": "title",
+          "rules": ""
+        },
+        {
+          "label": "Mô tả",
+          "kind": "Chữ dẫn",
+          "data": "description",
+          "rules": ""
+        },
+        {
+          "label": "Lưới ảnh",
+          "kind": "Lưới ảnh",
+          "data": "items[] theo sortOrder",
+          "rules": "alt từ mô tả ảnh; bấm mở xem lớn"
+        },
+        {
+          "label": "Xem ảnh lớn",
+          "kind": "Hộp xem ảnh",
+          "data": "",
+          "rules": "Ảnh, chú thích, \"Ảnh trước\" / \"Ảnh sau\", nút đóng; phím ← → và Esc"
+        }
+      ]
+    }
+  ]
+}

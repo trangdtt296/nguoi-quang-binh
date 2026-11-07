@@ -7,6 +7,7 @@ import { ExternalLink, LogOut, Menu, X } from "lucide-react";
 import { AdminSidebar } from "./sidebar";
 import { AdminLoading } from "./ui";
 import { useAuth } from "@/lib/admin/auth-context";
+import { hasStoredSession } from "@/lib/admin/api-client";
 import { USER_ROLE_LABELS } from "@/lib/admin/types";
 
 /**
@@ -17,7 +18,7 @@ import { USER_ROLE_LABELS } from "@/lib/admin/types";
  * token và vai trò, nên dù có vào được màn hình cũng không lấy được dữ liệu.
  */
 export function AdminShell({ children }: { children: ReactNode }) {
-  const { user, loading, signOut } = useAuth();
+  const { user, loading, signOut, endSession } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -25,6 +26,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!loading && !user) router.replace("/admin/login");
   }, [loading, user, router]);
+
+  // Mỗi lần đổi trang (kể cả bấm Back) kiểm tra lại token trong máy: đã đăng
+  // xuất ở tab khác hoặc vừa đăng xuất rồi bấm Back thì không được hiện lại
+  // màn hình quản trị từ dữ liệu còn trong bộ nhớ.
+  useEffect(() => {
+    if (user && !hasStoredSession()) endSession();
+  }, [pathname, user, endSession]);
 
   // Đổi trang thì đóng menu trên điện thoại.
   useEffect(() => {

@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Copy, ExternalLink, Loader2, Trash2, Upload } from "lucide-react";
+import { AlertCircle, Copy, ExternalLink, Loader2, Trash2, Upload } from "lucide-react";
 import {
   AdminEmpty,
   ConfirmDialog,
@@ -23,6 +25,7 @@ import {
 import type { AdminMedia, MediaListResponse } from "@/lib/admin/types";
 import { formatDate } from "@/lib/format";
 import { getErrorMessage } from "@/lib/http";
+import { api } from "@/lib/admin/api-client";
 
 function formatBytes(bytes: number): string {
   if (bytes <= 0) return "0 KB";
@@ -44,6 +47,14 @@ export default function MediaPage() {
   const query = useListQuery<MediaListResponse>(MEDIA_ENDPOINT, { page, limit: 24, q: search });
   const upload = useUploadMedia();
   const remove = useDeleteMutation(MEDIA_ENDPOINT);
+
+  // Mở hộp xác nhận xóa thì hỏi server ảnh đang được dùng ở đâu.
+  const usages = useQuery({
+    queryKey: [MEDIA_ENDPOINT, "usages", deleting?.id],
+    queryFn: async () => (await api.get<MediaUsage[]>(`${MEDIA_ENDPOINT}/${deleting!.id}/usages`)).data,
+    enabled: Boolean(deleting),
+    staleTime: 0,
+  });
 
   const totalBytes = Number(query.data?.data.totalBytes) || 0;
 
@@ -213,14 +224,83 @@ export default function MediaPage() {
         open={Boolean(deleting)}
         title="Xóa ảnh này khỏi thư viện?"
         description={
-          `"${deleting?.fileName ?? "Ảnh"}" sẽ bị xóa khỏi Cloudinary và không khôi phục được. ` +
-          "Bài viết nào đang dùng ảnh này sẽ bị mất ảnh."
+          `"${deleting?.fileName ?? "Ảnh"}" sẽ bị xóa khỏi Cloudinary và không khôi phục được ` +
+          "(không qua Thùng rác)."
         }
-        confirmLabel="Xóa vĩnh viễn"
+        confirmLabel="Đồng ý xóa"
         loading={remove.isPending}
+        // Chưa biết ảnh đang dùng ở đâu thì chưa cho xóa.
+        confirmDisabled={usages.isPending}
         onConfirm={confirmDelete}
         onCancel={() => setDeleting(null)}
-      />
+      >
+        <MediaUsageNotice query={usages} />
+      </ConfirmDialog>
+    </div>
+  );
+}
+
+/* ---------- Ảnh đang được dùng ở đâu ---------- */
+
+interface MediaUsage {
+  type: "article" | "destination" | "food" | "event" | "course" | "album" | "category" | "banner";
+  id: string;
+  title: string;
+  as: string;
+}
+
+const USAGE_PATHS: Record<MediaUsage["type"], (id: string) => string> = {
+  article: (id) => `/admin/articles/${id}/edit`,
+  destination: (id) => `/admin/destinations/${id}/edit`,
+  food: (id) => `/admin/foods/${id}/edit`,
+  event: (id) => `/admin/events/${id}/edit`,
+  course: (id) => `/admin/courses/${id}/edit`,
+  album: (id) => `/admin/albums/${id}/edit`,
+  category: () => "/admin/categories",
+  banner: (id) => `/admin/banners/${id}/edit`,
+};
+
+function MediaUsageNotice({
+  query,
+}: {
+  query: { isPending: boolean; isError: boolean; data?: MediaUsage[] };
+}) {
+  if (query.isPending) {
+    return (
+      <p className="flex items-center gap-2 text-[14px] text-muted">
+        <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+        Đang kiểm tra ảnh đang được dùng ở đâu…
+      </p>
+    );
+  }
+  if (query.isError) {
+    return (
+      <p role="alert" className="flex items-start gap-2 text-[14px] text-danger">
+        <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+        Không kiểm tra được ảnh đang dùng ở đâu. Chỉ xóa nếu bạn chắc ảnh không còn được dùng.
+      </p>
+    );
+  }
+  const usages = query.data ?? [];
+  if (usages.length === 0) {
+    return <p className="text-[14px] text-muted">Ảnh này không được dùng ở nội dung nào.</p>;
+  }
+  return (
+    <div role="alert" className="rounded-[8px] border border-danger-200 bg-danger-50 px-4 py-3 text-danger">
+      <p className="flex items-start gap-2 text-[14px] font-semibold">
+        <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+        Ảnh đang được dùng ở {usages.length} chỗ. Xóa ảnh thì các chỗ này sẽ mất ảnh:
+      </p>
+      <ul className="mt-2 max-h-[200px] list-disc overflow-y-auto pl-6 text-[14px]">
+        {usages.map((usage) => (
+          <li key={`${usage.type}-${usage.id}-${usage.as}`}>
+            <Link href={USAGE_PATHS[usage.type](usage.id)} className="underline underline-offset-2">
+              {usage.title}
+            </Link>{" "}
+            <span className="opacity-80">— {usage.as}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

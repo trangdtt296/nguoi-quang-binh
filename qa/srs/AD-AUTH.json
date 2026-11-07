@@ -1,0 +1,321 @@
+{
+  "code": "AD-AUTH",
+  "name": "Quản trị — Đăng nhập, đăng xuất, phiên",
+  "version": "1.3",
+  "updatedAt": "2026-11-07",
+  "summary": "Chỉ người có tài khoản mới vào được khu quản trị. Phiên đăng nhập giữ qua tải lại trang, tự làm mới khi access token hết hạn và kết thúc khi đăng xuất hoặc tài khoản bị khóa.",
+  "actors": [
+    "Người có tài khoản quản trị (mọi vai trò)"
+  ],
+  "preconditions": [
+    "Tài khoản do Quản trị cấp cao tạo (không có đăng ký công khai)"
+  ],
+  "requirements": [
+    {
+      "id": "AD-AUTH-FR-01",
+      "title": "Form đăng nhập",
+      "priority": "Bắt buộc",
+      "description": "Trang /admin/login có ô Email, ô Mật khẩu, nút \"Đăng nhập\" và liên kết \"Quay về trang chủ\".",
+      "rules": [
+        "Trình duyệt chỉ kiểm tra bỏ trống; định dạng email và tài khoản do server kiểm tra.",
+        "Email được cắt khoảng trắng hai đầu và không phân biệt hoa thường; mật khẩu giữ nguyên, kể cả khoảng trắng.",
+        "Ô email: type=email, autocomplete=username, tối đa 100 ký tự. Ô mật khẩu: type=password, autocomplete=current-password, tối đa 20 ký tự.",
+        "Đăng nhập được chỉ bằng bàn phím: Tab theo thứ tự Email → Mật khẩu → nút, Enter để gửi."
+      ]
+    },
+    {
+      "id": "AD-AUTH-FR-02",
+      "title": "Đăng nhập thành công",
+      "priority": "Bắt buộc",
+      "description": "Server trả access token và refresh token; web lưu vào localStorage (nqb.accessToken, nqb.refreshToken) rồi chuyển tới /admin.",
+      "rules": [
+        "Header hiện họ tên và vai trò (Cộng tác viên / Quản trị viên / Quản trị cấp cao).",
+        "Server ghi lại lastLoginAt."
+      ]
+    },
+    {
+      "id": "AD-AUTH-FR-03",
+      "title": "Đăng nhập thất bại",
+      "priority": "Bắt buộc",
+      "description": "Hiện khung cảnh báo đỏ (role=alert) có icon đỏ ở đầu form, xóa trắng ô mật khẩu, giữ ô email.",
+      "rules": [
+        "Sai email hoặc mật khẩu đều báo cùng một câu \"Email hoặc mật khẩu không đúng\" để không lộ email nào tồn tại.",
+        "Tài khoản bị khóa mà nhập ĐÚNG mật khẩu: \"Tài khoản đã bị khóa\".",
+        "Tài khoản bị khóa mà nhập SAI mật khẩu: báo như sai mật khẩu — server so mật khẩu trước rồi mới kiểm tra khóa.",
+        "Không gọi được API: \"Không gọi được API tại <địa chỉ>…\" và nút dùng lại được."
+      ]
+    },
+    {
+      "id": "AD-AUTH-FR-04",
+      "title": "Chống dò mật khẩu",
+      "priority": "Bắt buộc",
+      "description": "Tối đa 5 lần đăng nhập sai / 15 phút / IP; lần đăng nhập đúng không bị tính.",
+      "rules": [
+        "Vượt giới hạn: mọi lần đăng nhập từ IP đó (kể cả đúng) báo \"Sai quá nhiều lần. Vui lòng thử lại sau 15 phút.\"",
+        "Trang đăng nhập ghi rõ: \"Sai quá 5 lần, hệ thống sẽ tạm khóa đăng nhập trong 15 phút để chặn dò mật khẩu.\""
+      ]
+    },
+    {
+      "id": "AD-AUTH-FR-05",
+      "title": "Trạng thái đang gửi",
+      "priority": "Nên có",
+      "description": "Trong lúc chờ server, nút đổi thành \"Đang đăng nhập\" kèm biểu tượng xoay và bị vô hiệu hóa.",
+      "rules": [
+        "Chỉ gửi đúng một request dù bấm nhiều lần hay nhấn Enter."
+      ]
+    },
+    {
+      "id": "AD-AUTH-FR-06",
+      "title": "Chặn truy cập khi chưa đăng nhập",
+      "priority": "Bắt buộc",
+      "description": "Mọi trang trong /admin (trừ /admin/login) kiểm tra phiên trước khi hiện nội dung.",
+      "rules": [
+        "Chưa có token hoặc token không còn hiệu lực: chuyển về /admin/login, không hiện dữ liệu quản trị.",
+        "Đang kiểm tra phiên: hiện \"Đang kiểm tra phiên đăng nhập\".",
+        "Đã đăng nhập mà mở /admin/login: tự chuyển vào /admin."
+      ]
+    },
+    {
+      "id": "AD-AUTH-FR-07",
+      "title": "Giữ và làm mới phiên",
+      "priority": "Bắt buộc",
+      "description": "Tải lại trang vẫn giữ đăng nhập. API trả 401 thì web dùng refresh token lấy token mới rồi thử lại đúng một lần.",
+      "rules": [
+        "Nhiều request cùng hết hạn chỉ gọi /auth/refresh một lần.",
+        "Refresh token cũng hỏng: xóa cả hai token và chuyển về trang đăng nhập.",
+        "Mỗi lần tải trang, web hỏi lại /auth/me thay vì tin token đã lưu; tài khoản bị khóa trong lúc dùng sẽ bị đẩy ra ở lần tải kế tiếp.",
+        "Mỗi token mang số phiên bản (token_version) của tài khoản; số này tăng khi đăng xuất, khóa, xóa, đổi vai trò hoặc đổi mật khẩu, làm mọi token cũ (cả access lẫn refresh) mất hiệu lực ngay.",
+        "API trả 401 mà không làm mới được: web tự xóa token và đưa về trang đăng nhập, không chỉ báo lỗi tải dữ liệu."
+      ]
+    },
+    {
+      "id": "AD-AUTH-FR-08",
+      "title": "Đăng xuất",
+      "priority": "Bắt buộc",
+      "description": "Nút \"Đăng xuất\" gửi refresh token lên POST /auth/logout để server thu hồi, xóa cả hai token, xóa dữ liệu đã tải trong bộ nhớ và chuyển về /admin/login (thay thế lịch sử, không thêm).",
+      "rules": [
+        "Refresh token và access token cũ bị server từ chối (401) sau khi đăng xuất.",
+        "Đăng xuất thu hồi mọi phiên của tài khoản, kể cả trên máy khác.",
+        "Bấm Back của trình duyệt sau khi đăng xuất không thấy lại nội dung quản trị (mỗi lần đổi trang đều kiểm tra lại token).",
+        "Các tab khác đang mở khu quản trị tự ra trang đăng nhập ngay khi tab này đăng xuất (lắng nghe sự kiện storage)."
+      ]
+    },
+    {
+      "id": "AD-AUTH-FR-09",
+      "title": "Không lập chỉ mục",
+      "priority": "Bắt buộc",
+      "description": "Toàn khu /admin có meta robots noindex, nofollow; robots.txt chặn /admin.",
+      "rules": []
+    }
+  ],
+  "fields": [],
+  "messages": [
+    {
+      "when": "Bỏ trống email (kể cả chỉ có khoảng trắng)",
+      "text": "Vui lòng nhập email"
+    },
+    {
+      "when": "Bỏ trống mật khẩu",
+      "text": "Vui lòng nhập mật khẩu"
+    },
+    {
+      "when": "Sai email hoặc mật khẩu",
+      "text": "Email hoặc mật khẩu không đúng"
+    },
+    {
+      "when": "Email sai định dạng (server)",
+      "text": "Dữ liệu gửi lên không hợp lệ: Email không hợp lệ"
+    },
+    {
+      "when": "Tài khoản bị khóa, mật khẩu đúng",
+      "text": "Tài khoản đã bị khóa"
+    },
+    {
+      "when": "Sai quá 5 lần / 15 phút",
+      "text": "Sai quá nhiều lần. Vui lòng thử lại sau 15 phút."
+    },
+    {
+      "when": "Không gọi được API",
+      "text": "Không gọi được API tại <địa chỉ API>. Kiểm tra: backend đã chạy chưa, …"
+    },
+    {
+      "when": "Lỗi khác",
+      "text": "Không đăng nhập được, vui lòng thử lại"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Khách",
+      "access": "Chỉ thấy trang đăng nhập"
+    },
+    {
+      "role": "Mọi vai trò quản trị",
+      "access": "Đăng nhập, đăng xuất, giữ phiên; quyền trong khu quản trị theo vai trò (xem AD-USR)"
+    }
+  ],
+  "nonFunctional": [
+    "Log của server không bao giờ ghi token, cookie hay mật khẩu: header Authorization, Cookie, Set-Cookie và các trường mật khẩu/token được thay bằng \"[đã ẩn]\" (server/src/config/logger.ts).",
+    "Token lưu trong localStorage (đánh đổi có chủ đích vì web và API khác tên miền).",
+    "Server băm mật khẩu bằng bcrypt; email không tồn tại vẫn băm một lần để thời gian phản hồi không lộ thông tin.",
+    "Chỉ vào được khi đã đăng nhập; mọi API quản trị kiểm tra token và vai trò ở server, ẩn nút ở giao diện chỉ là phụ.",
+    "Lỗi từ server hiện bằng thông báo nổi màu đỏ (toast) hoặc khung lỗi đỏ kèm nút \"Thử lại\"; thành công hiện toast trắng.",
+    "Ô bắt buộc có dấu * đỏ; lỗi hiện ngay dưới ô bằng chữ đỏ, viền ô đỏ.",
+    "Dùng được ở bề ngang điện thoại: sidebar gập vào nút \"Mở menu quản trị\"."
+  ],
+  "api": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "desc": "Đăng nhập; giới hạn 5 lần sai / 15 phút / IP"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "desc": "Đổi refresh token lấy cặp token mới"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "desc": "Thông tin tài khoản đang đăng nhập"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "desc": "Đăng xuất; nhận refreshToken, thu hồi mọi token của tài khoản (tăng token_version)"
+    }
+  ],
+  "notes": [
+    "Đã sửa 07/11/2026 và test pass: AD-AUTH-025 (thu hồi token khi đăng xuất), AD-AUTH-026 (không lộ trạng thái khóa), AD-AUTH-031 (Back sau đăng xuất), AD-AUTH-032 (đăng xuất ở tab khác).",
+    "Đánh đổi: đăng xuất ở một máy là đăng xuất mọi máy của tài khoản đó. Muốn đăng xuất từng máy riêng thì cần bảng lưu refresh token."
+  ],
+  "screens": [
+    {
+      "id": "AD-AUTH-SC-01",
+      "name": "Đăng nhập",
+      "route": "/admin/login",
+      "purpose": "Đăng nhập khu quản trị.",
+      "elements": [
+        {
+          "label": "Logo, \"NGƯỜI QUẢNG BÌNH\", \"Quản trị nội dung\"",
+          "kind": "Tiêu đề",
+          "data": "",
+          "rules": ""
+        },
+        {
+          "label": "Khung lỗi",
+          "kind": "Thông báo",
+          "data": "lỗi từ server",
+          "rules": "Đầu form, nền hồng, biểu tượng và chữ đỏ, role=alert; ẩn khi chưa có lỗi"
+        },
+        {
+          "label": "Email",
+          "kind": "Ô nhập email",
+          "data": "email",
+          "rules": "Nhãn \"Email *\" (* đỏ); autocomplete=username; tối đa 100 ký tự; trống/toàn khoảng trắng: \"Vui lòng nhập email\"",
+          "required": true
+        },
+        {
+          "label": "Mật khẩu",
+          "kind": "Ô nhập mật khẩu",
+          "data": "password",
+          "rules": "Nhãn \"Mật khẩu *\"; autocomplete=current-password; tối đa 20 ký tự; trống: \"Vui lòng nhập mật khẩu\"; bị xóa trắng sau khi đăng nhập sai",
+          "required": true
+        },
+        {
+          "label": "Lỗi dưới ô",
+          "kind": "Chữ đỏ",
+          "data": "",
+          "rules": "id login-email-error / login-password-error; viền ô đỏ"
+        },
+        {
+          "label": "Đăng nhập",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Đang gửi: \"Đang đăng nhập\" + biểu tượng xoay, vô hiệu hóa"
+        },
+        {
+          "label": "Ghi chú khóa đăng nhập",
+          "kind": "Chữ phụ",
+          "data": "cố định",
+          "rules": "\"Sai quá 5 lần, hệ thống sẽ tạm khóa đăng nhập trong 15 phút để chặn dò mật khẩu.\""
+        },
+        {
+          "label": "Quay về trang chủ",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Tới /"
+        }
+      ]
+    },
+    {
+      "id": "AD-AUTH-SC-02",
+      "name": "Đang kiểm tra phiên",
+      "route": "/admin/*",
+      "purpose": "Hiện trong lúc web hỏi /auth/me.",
+      "elements": [
+        {
+          "label": "Đang kiểm tra phiên đăng nhập",
+          "kind": "Chờ",
+          "data": "",
+          "rules": "Biểu tượng xoay giữa màn hình"
+        }
+      ]
+    },
+    {
+      "id": "AD-AUTH-SC-03",
+      "name": "Khung quản trị (dùng chung)",
+      "route": "/admin/*",
+      "purpose": "Sidebar và header bao quanh mọi màn hình quản trị.",
+      "elements": [
+        {
+          "label": "Logo và tên \"NGƯỜI QUẢNG BÌNH · Quản trị nội dung\"",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Bấm về Dashboard"
+        },
+        {
+          "label": "Sidebar",
+          "kind": "Điều hướng",
+          "data": "vai trò người dùng",
+          "rules": "Nhóm Tổng quan (Dashboard), Nội dung (Bài viết, Điểm đến, Ẩm thực, Sự kiện, Khóa học, Album ảnh, Danh mục), Hệ thống (Thư viện media, Banner*, Tin nhắn*, Thùng rác*, Cài đặt**, Tài khoản**); * chỉ Quản trị viên trở lên, ** chỉ Quản trị cấp cao; mục đang mở được tô nền"
+        },
+        {
+          "label": "Nút mở menu",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Chỉ hiện trên điện thoại; aria-label \"Mở menu quản trị\""
+        },
+        {
+          "label": "Xem website",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Mở trang chủ trong tab mới"
+        },
+        {
+          "label": "Ảnh đại diện / chữ viết tắt",
+          "kind": "Ảnh",
+          "data": "user.avatarUrl, user.fullName",
+          "rules": "Không có ảnh thì hiện 2 chữ cái đầu của họ tên"
+        },
+        {
+          "label": "Họ tên",
+          "kind": "Chữ",
+          "data": "user.fullName",
+          "rules": ""
+        },
+        {
+          "label": "Vai trò",
+          "kind": "Chữ phụ",
+          "data": "user.role",
+          "rules": "Cộng tác viên / Quản trị viên / Quản trị cấp cao"
+        },
+        {
+          "label": "Đăng xuất",
+          "kind": "Nút biểu tượng",
+          "data": "",
+          "rules": "Nhãn cho trình đọc màn hình \"Đăng xuất\"; xem AD-AUTH"
+        }
+      ]
+    }
+  ]
+}

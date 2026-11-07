@@ -10,13 +10,13 @@ Sinh bộ test case cho chức năng: **$ARGUMENTS**
 1. Đọc `qa/features.json`.
    - Không có tham số, hoặc mã không có trong danh mục: liệt kê bảng mã — tên chức năng rồi dừng. Gợi ý mã gần đúng nếu người dùng gõ sai.
    - `all`: làm lần lượt mọi mã **chưa có** file `qa/cases/<mã>.json`. Muốn sinh lại mã đã có thì phải gọi đích danh mã đó.
-2. Đọc **toàn bộ** file trong `sources` của chức năng (cả phía web lẫn server: route, schema zod ở `server/src/routes/admin/schemas.ts`, middleware quyền, rate limit). Test case phải bám đúng hành vi thật trong code: câu báo lỗi đúng từng chữ, giới hạn độ dài thật, quyền thật. Không bịa tính năng không có trong code.
+2. Đọc `qa/srs/<mã>.json` (tài liệu yêu cầu của chức năng) để biết hệ thống phải làm gì, rồi đọc **toàn bộ** file trong `sources` của chức năng (cả phía web lẫn server: route, schema zod ở `server/src/routes/admin/schemas.ts`, middleware quyền, rate limit). Test case phải bám đúng hành vi thật trong code: câu báo lỗi đúng từng chữ, giới hạn độ dài thật, quyền thật. Không bịa tính năng không có trong code. Mỗi yêu cầu `<mã>-FR-xx` trong SRS nên có ít nhất một case phủ; phần `screens` của SRS (`<mã>-SC-xx`) liệt kê từng thành phần trên từng màn hình — dùng để viết case kiểm tra hiển thị (nhãn, định dạng ngày/số, trạng thái rỗng, câu báo lỗi, ô bắt buộc); chỗ SRS và code lệch nhau thì viết case theo SRS và báo lại cho người dùng.
 3. Nếu đã có `qa/cases/<mã>.json`: giữ nguyên `id` của các case cũ còn đúng, sửa case đã lệch với code, thêm case mới với số tiếp theo. **Không đánh số lại** — id đã gắn với spec và kết quả chạy.
 4. Ghi file `qa/cases/<mã>.json` theo định dạng bên dưới.
 5. Chạy `node qa/scripts/build-report.mjs <mã>` để kiểm tra định dạng và dựng lại báo cáo. Có cảnh báo thì sửa cho hết.
    Script phải báo **không còn mục thiết kế nào "chưa có case phủ"**.
 6. **Cập nhật link web của báo cáo.** Đọc `url` trong `qa/artifact.json`. Nếu trong cuộc trò chuyện này chưa đọc hay đăng artifact đó, gọi công cụ Artifact với `action: "read"` và `url` đó trước. Sau đó đăng `qa/report/artifact.html` bằng công cụ Artifact, truyền đúng `url` để giữ nguyên link (không truyền `icon`). Không bao giờ đăng thành artifact mới.
-7. Báo lại ngắn gọn: số mục thiết kế theo từng kỹ thuật và % bao phủ, số case theo loại và độ ưu tiên, những case để `manual` và lý do, những gì trong code đáng ngờ là lỗi (nếu thấy). Đưa link `<url>#<mã>` để xem, và nhắc chạy `/test-run <mã>` để tự động hóa.
+7. Báo lại ngắn gọn: số mục thiết kế theo từng kỹ thuật và % bao phủ, số case theo loại và độ ưu tiên, những case để `manual` và lý do, những gì trong code đáng ngờ là lỗi (nếu thấy). Đưa link `<url>#<mã>-cases` để xem, và nhắc chạy `/test-run <mã>` để tự động hóa.
 
 ## Thiết kế test trước, viết case sau
 

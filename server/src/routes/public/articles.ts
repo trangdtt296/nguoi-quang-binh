@@ -38,7 +38,7 @@ articlesRouter.get("/", async (req, res, next) => {
       ...typeFilter,
       ...(category ? { category: { slug: category } } : {}),
       ...(featured === "true" ? { isFeatured: true } : {}),
-      ...(searchOn(["title", "excerpt"], q) ?? {}),
+      ...((await searchOn("article", ["title", "excerpt"], q)) ?? {}),
     };
 
     const [items, total] = await Promise.all([

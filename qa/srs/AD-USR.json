@@ -1,0 +1,218 @@
+{
+  "code": "AD-USR",
+  "name": "Quản trị — Tài khoản và phân quyền",
+  "version": "1.3",
+  "updatedAt": "2026-11-07",
+  "summary": "Quản lý ai được vào khu quản trị và làm được gì. Chỉ Quản trị cấp cao thấy trang này.",
+  "actors": [
+    "Cộng tác viên (editor)",
+    "Quản trị viên (admin)",
+    "Quản trị cấp cao (super_admin)"
+  ],
+  "preconditions": [
+    "Đã đăng nhập khu quản trị"
+  ],
+  "requirements": [
+    {
+      "id": "AD-USR-FR-01",
+      "title": "Danh sách tài khoản",
+      "priority": "Bắt buộc",
+      "description": "Bảng: Họ tên, Email, Vai trò, Trạng thái, Đăng nhập cuối; tài khoản đang đăng nhập có nhãn \"· bạn\".",
+      "rules": [
+        "Kèm bảng giải thích 3 vai trò."
+      ]
+    },
+    {
+      "id": "AD-USR-FR-02",
+      "title": "Thêm tài khoản",
+      "priority": "Bắt buộc",
+      "description": "Hộp thoại \"Thêm tài khoản\": họ tên, email, mật khẩu, vai trò, cho phép đăng nhập.",
+      "rules": [
+        "Thành công: \"Đã thêm tài khoản\"."
+      ]
+    },
+    {
+      "id": "AD-USR-FR-03",
+      "title": "Sửa tài khoản",
+      "priority": "Bắt buộc",
+      "description": "Hộp thoại \"Sửa tài khoản\": email không đổi được; \"Mật khẩu mới\" để trống là giữ mật khẩu cũ.",
+      "rules": [
+        "Bỏ \"Cho phép đăng nhập\" là khóa tài khoản mà không xóa; tài khoản bị khóa bị đẩy ra ở lần tải trang kế tiếp.",
+        "Không tự đổi vai trò, không tự khóa chính mình: \"Không thể tự đổi vai trò hoặc tự khóa tài khoản của chính mình\".",
+        "Khóa, đổi vai trò hoặc đặt lại mật khẩu thu hồi mọi token đang có của tài khoản đó (có hiệu lực ngay)."
+      ]
+    },
+    {
+      "id": "AD-USR-FR-04",
+      "title": "Xóa tài khoản",
+      "priority": "Bắt buộc",
+      "description": "Xác nhận \"Xóa tài khoản này?\"; xóa mềm và khóa luôn.",
+      "rules": [
+        "Không xóa được chính mình: \"Không thể xóa tài khoản của chính mình\".",
+        "Thành công: \"Đã xóa tài khoản <email>\".",
+        "Xóa cũng thu hồi mọi token của tài khoản."
+      ]
+    },
+    {
+      "id": "AD-USR-FR-05",
+      "title": "Ma trận phân quyền",
+      "priority": "Bắt buộc",
+      "description": "Áp dụng cho toàn khu quản trị.",
+      "rules": [
+        "Cộng tác viên: viết và sửa nội dung của chính mình, chỉ lưu được bản nháp; không thấy Banner, Tin nhắn, Thùng rác, Cài đặt, Tài khoản.",
+        "Quản trị viên: duyệt, xuất bản và xóa mọi nội dung, xem tin nhắn liên hệ, quản lý banner, danh mục, media, thùng rác.",
+        "Quản trị cấp cao: toàn quyền, thêm tài khoản và sửa cấu hình website."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [
+    {
+      "when": "Họ tên dưới 2 ký tự",
+      "text": "Họ tên phải dài ít nhất 2 ký tự"
+    },
+    {
+      "when": "Email sai",
+      "text": "Email không hợp lệ"
+    },
+    {
+      "when": "Mật khẩu dưới 10 ký tự (server)",
+      "text": "Mật khẩu phải dài ít nhất 10 ký tự"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Cộng tác viên, Quản trị viên",
+      "access": "Không thấy mục Tài khoản; API trả 403"
+    },
+    {
+      "role": "Quản trị cấp cao",
+      "access": "Toàn quyền"
+    }
+  ],
+  "nonFunctional": [
+    "Chỉ vào được khi đã đăng nhập; mọi API quản trị kiểm tra token và vai trò ở server, ẩn nút ở giao diện chỉ là phụ.",
+    "Lỗi từ server hiện bằng thông báo nổi màu đỏ (toast) hoặc khung lỗi đỏ kèm nút \"Thử lại\"; thành công hiện toast trắng.",
+    "Ô bắt buộc có dấu * đỏ; lỗi hiện ngay dưới ô bằng chữ đỏ, viền ô đỏ.",
+    "Dùng được ở bề ngang điện thoại: sidebar gập vào nút \"Mở menu quản trị\"."
+  ],
+  "api": [
+    {
+      "method": "GET/POST",
+      "path": "/api/v1/admin/users",
+      "desc": "Danh sách, tạo (super_admin)"
+    },
+    {
+      "method": "PATCH/DELETE",
+      "path": "/api/v1/admin/users/:id",
+      "desc": "Sửa, xóa mềm (super_admin)"
+    }
+  ],
+  "notes": [
+    "Email trùng với tài khoản đã xóa mềm có thể bị chặn bởi ràng buộc duy nhất của database — cần xác minh."
+  ],
+  "screens": [
+    {
+      "id": "AD-USR-SC-01",
+      "name": "Tài khoản",
+      "route": "/admin/users",
+      "purpose": "Quản lý tài khoản quản trị.",
+      "elements": [
+        {
+          "label": "Mô tả",
+          "kind": "Chữ phụ",
+          "data": "cố định",
+          "rules": "\"Ai được vào khu quản trị và làm được những gì. Chỉ quản trị cấp cao thấy được trang này.\""
+        },
+        {
+          "label": "Thêm tài khoản",
+          "kind": "Nút",
+          "data": "",
+          "rules": ""
+        },
+        {
+          "label": "Cột Họ tên",
+          "kind": "Cột bảng",
+          "data": "fullName",
+          "rules": "Tài khoản đang đăng nhập kèm \"· bạn\""
+        },
+        {
+          "label": "Cột Email",
+          "kind": "Cột bảng",
+          "data": "email",
+          "rules": ""
+        },
+        {
+          "label": "Cột Vai trò",
+          "kind": "Cột bảng",
+          "data": "role",
+          "rules": "Cộng tác viên / Quản trị viên / Quản trị cấp cao"
+        },
+        {
+          "label": "Cột Trạng thái",
+          "kind": "Cột bảng",
+          "data": "isActive",
+          "rules": "Đang hoạt động / Đã khóa"
+        },
+        {
+          "label": "Cột Đăng nhập cuối",
+          "kind": "Cột bảng",
+          "data": "lastLoginAt",
+          "rules": "dd/mm/yyyy; chưa từng: \"Chưa đăng nhập\""
+        },
+        {
+          "label": "Cột thao tác",
+          "kind": "Nút biểu tượng",
+          "data": "",
+          "rules": "Sửa, Xóa (không có Xóa ở dòng của chính mình)"
+        },
+        {
+          "label": "Giải thích vai trò",
+          "kind": "Danh sách",
+          "data": "USER_ROLE_HINTS",
+          "rules": "3 dòng: tên vai trò — quyền"
+        },
+        {
+          "label": "Hộp thoại › Họ tên",
+          "kind": "Ô nhập",
+          "data": "fullName",
+          "rules": "2–50 ký tự; sai \"Họ tên phải dài ít nhất 2 ký tự\"",
+          "required": true
+        },
+        {
+          "label": "Hộp thoại › Email",
+          "kind": "Ô nhập email",
+          "data": "email",
+          "rules": "Khi sửa: khóa, gợi ý \"Email đã tạo thì không đổi được.\"; sai \"Email không hợp lệ\"",
+          "required": true
+        },
+        {
+          "label": "Hộp thoại › Mật khẩu / Mật khẩu mới",
+          "kind": "Ô nhập mật khẩu",
+          "data": "password",
+          "rules": "10–20 ký tự; khi sửa để trống là giữ mật khẩu cũ"
+        },
+        {
+          "label": "Hộp thoại › Vai trò",
+          "kind": "Ô chọn",
+          "data": "role",
+          "rules": "Kèm gợi ý quyền của vai trò đang chọn; khóa ở tài khoản của chính mình: \"Không tự đổi được vai trò của chính mình.\"",
+          "required": true
+        },
+        {
+          "label": "Hộp thoại › Cho phép đăng nhập",
+          "kind": "Ô đánh dấu",
+          "data": "isActive",
+          "rules": "\"Bỏ dấu tích là khóa tài khoản mà không xóa.\"",
+          "required": false
+        },
+        {
+          "label": "Hộp thoại › Lưu",
+          "kind": "Nút",
+          "data": "",
+          "rules": "\"Đã thêm tài khoản\" / \"Đã lưu tài khoản\""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "code": "AD-MED",
+  "name": "Quản trị — Thư viện media và tải ảnh",
+  "version": "1.3",
+  "updatedAt": "2026-11-07",
+  "summary": "Kho ảnh dùng chung cho ảnh bìa, nội dung bài và album; ảnh lưu trên Cloudinary.",
+  "actors": [
+    "Cộng tác viên (editor)",
+    "Quản trị viên (admin)",
+    "Quản trị cấp cao (super_admin)"
+  ],
+  "preconditions": [
+    "Đã đăng nhập",
+    "Server đã cấu hình Cloudinary; chưa cấu hình thì tải ảnh lên báo lỗi"
+  ],
+  "requirements": [
+    {
+      "id": "AD-MED-FR-01",
+      "title": "Thư viện ảnh",
+      "priority": "Bắt buộc",
+      "description": "Lưới ảnh có ô \"Tìm theo tên file hoặc mô tả ảnh\" và phân trang.",
+      "rules": [
+        "Mỗi ảnh: \"Mở ảnh gốc\", \"Chép địa chỉ ảnh\" (toast \"Đã chép địa chỉ ảnh\"; trình duyệt chặn thì \"Trình duyệt không cho chép tự động, bạn copy tay nhé\").",
+        "Tìm theo từ khóa không phân biệt hoa thường và dấu tiếng Việt (\"son doong\" khớp \"Sơn Đoòng\")."
+      ]
+    },
+    {
+      "id": "AD-MED-FR-02",
+      "title": "Tải ảnh lên",
+      "priority": "Bắt buộc",
+      "description": "Chọn file ảnh để tải lên; dùng chung ở thư viện, ảnh bìa và hộp chọn ảnh.",
+      "rules": [
+        "Chỉ nhận JPEG, PNG, WebP, GIF, AVIF; tối đa 8 MB; một file mỗi lần.",
+        "Đang tải: \"Đang tải ảnh lên…\".",
+        "Server lưu URL, ảnh thu nhỏ, kích thước, loại file."
+      ]
+    },
+    {
+      "id": "AD-MED-FR-03",
+      "title": "Xóa ảnh",
+      "priority": "Bắt buộc",
+      "description": "Bấm xóa mở hộp xác nhận \"Xóa ảnh này khỏi thư viện?\"; chỉ xóa sau khi người dùng bấm \"Đồng ý xóa\". Xóa luôn file trên Cloudinary, không qua Thùng rác.",
+      "rules": [
+        "Hộp xác nhận hỏi server ảnh đang được dùng ở đâu (ảnh bìa, ảnh chia sẻ, ảnh trong nội dung, ảnh trong album, ảnh danh mục, ảnh banner) và liệt kê kèm liên kết tới trang sửa, cảnh báo đỏ \"Ảnh đang được dùng ở N chỗ. Xóa ảnh thì các chỗ này sẽ mất ảnh\".",
+        "Đang kiểm tra thì khóa nút \"Đồng ý xóa\"; không kiểm tra được thì báo lỗi đỏ nhưng vẫn cho xóa.",
+        "Không dùng ở đâu: \"Ảnh này không được dùng ở nội dung nào.\"",
+        "Thành công: \"Đã xóa ảnh khỏi thư viện\".",
+        "Chỉ Quản trị viên trở lên."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [
+    {
+      "when": "Chưa chọn file",
+      "text": "Chưa chọn file để tải lên"
+    },
+    {
+      "when": "Không tìm thấy ảnh khi xóa",
+      "text": "Không tìm thấy file này"
+    },
+    {
+      "when": "Lỗi tải lên",
+      "text": "Không tải được ảnh lên"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Mọi vai trò",
+      "access": "Xem, tải ảnh lên"
+    },
+    {
+      "role": "Quản trị viên trở lên",
+      "access": "Xóa ảnh"
+    }
+  ],
+  "nonFunctional": [
+    "Chỉ vào được khi đã đăng nhập; mọi API quản trị kiểm tra token và vai trò ở server, ẩn nút ở giao diện chỉ là phụ.",
+    "Lỗi từ server hiện bằng thông báo nổi màu đỏ (toast) hoặc khung lỗi đỏ kèm nút \"Thử lại\"; thành công hiện toast trắng.",
+    "Ô bắt buộc có dấu * đỏ; lỗi hiện ngay dưới ô bằng chữ đỏ, viền ô đỏ.",
+    "Dùng được ở bề ngang điện thoại: sidebar gập vào nút \"Mở menu quản trị\"."
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/media",
+      "desc": "Danh sách, tìm kiếm"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/media/upload",
+      "desc": "Tải một file (multipart, tối đa 8 MB)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/media/:id/usages",
+      "desc": "Danh sách nội dung đang dùng ảnh"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/media/:id",
+      "desc": "Xóa vĩnh viễn (admin)"
+    }
+  ],
+  "notes": [
+    "Đã sửa 07/11/2026: hộp xác nhận liệt kê nơi đang dùng ảnh trước khi cho xóa.",
+    "Xóa vẫn là vĩnh viễn (file trên Cloudinary bị xóa); nếu cần khôi phục được thì phải đổi sang xóa mềm và dọn file sau N ngày."
+  ],
+  "screens": [
+    {
+      "id": "AD-MED-SC-01",
+      "name": "Thư viện media",
+      "route": "/admin/media",
+      "purpose": "Kho ảnh dùng chung.",
+      "elements": [
+        {
+          "label": "Dung lượng đã dùng",
+          "kind": "Chữ phụ",
+          "data": "totalBytes",
+          "rules": "\"Đã dùng 1.8 MB\""
+        },
+        {
+          "label": "Tải ảnh lên",
+          "kind": "Nút / kéo thả",
+          "data": "",
+          "rules": "Chọn nhiều file; đang tải hiện \"Đang tải x/y\""
+        },
+        {
+          "label": "Ô tìm kiếm",
+          "kind": "Ô nhập",
+          "data": "q",
+          "rules": "Placeholder \"Tìm theo tên file hoặc mô tả ảnh\"; không phân biệt hoa thường và dấu",
+          "required": false
+        },
+        {
+          "label": "Thẻ ảnh › Ảnh thu nhỏ",
+          "kind": "Ảnh",
+          "data": "thumbnailUrl / url",
+          "rules": "alt từ altText"
+        },
+        {
+          "label": "Thẻ ảnh › Tên file",
+          "kind": "Chữ",
+          "data": "fileName",
+          "rules": "Trống hiện \"Không tên\""
+        },
+        {
+          "label": "Thẻ ảnh › Kích thước · dung lượng",
+          "kind": "Chữ phụ",
+          "data": "width × height · size",
+          "rules": "Ví dụ \"1200×868 · 445 KB\""
+        },
+        {
+          "label": "Thẻ ảnh › Ngày tải · người tải",
+          "kind": "Chữ phụ",
+          "data": "createdAt, uploadedBy.fullName",
+          "rules": "dd/mm/yyyy theo giờ Việt Nam"
+        },
+        {
+          "label": "Thẻ ảnh › Chép địa chỉ ảnh / Mở ảnh gốc / Xóa ảnh",
+          "kind": "Nút biểu tượng",
+          "data": "",
+          "rules": "Xóa chỉ Quản trị viên trở lên"
+        },
+        {
+          "label": "Hộp xác nhận xóa",
+          "kind": "Hộp thoại",
+          "data": "GET /admin/media/:id/usages",
+          "rules": "Tiêu đề \"Xóa ảnh này khỏi thư viện?\"; danh sách chỗ đang dùng ảnh (liên kết tới trang sửa + dùng làm gì) trong khung đỏ; nút \"Đồng ý xóa\" khóa khi đang kiểm tra; \"Hủy\""
+        },
+        {
+          "label": "Trạng thái rỗng",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Thư viện chưa có ảnh\" / tìm không ra: \"Không tìm thấy ảnh nào\" – \"Thử từ khóa khác.\""
+        },
+        {
+          "label": "Phân trang",
+          "kind": "Điều hướng",
+          "data": "meta.page, meta.totalPages",
+          "rules": "Ẩn khi chỉ có 1 trang; nút trang trước/sau và số trang; giữ nguyên bộ lọc trên URL"
+        }
+      ]
+    }
+  ]
+}

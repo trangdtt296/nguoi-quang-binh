@@ -27,6 +27,12 @@
   --color-surface: #ffffff;
   --color-surface-alt: #f7f8f9;
 
+  /* Báo lỗi — chỉ dùng cho lỗi và dấu * bắt buộc, không dùng làm màu trang trí.
+     danger đủ tương phản (≥ 4.5:1) cho chữ nhỏ trên nền trắng và nền danger-50. */
+  --color-danger: #b91c1c;
+  --color-danger-50: #fef2f2;
+  --color-danger-200: #fecaca;
+
   /* Typography */
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-serif-display), Georgia, serif;

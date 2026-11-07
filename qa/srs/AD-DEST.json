@@ -1,0 +1,379 @@
+{
+  "code": "AD-DEST",
+  "name": "Quản trị — Điểm đến",
+  "version": "1.3",
+  "updatedAt": "2026-11-07",
+  "summary": "Quản lý hang động, biển, sông suối, núi rừng và di tích hiện ở trang Điểm đến.",
+  "actors": [
+    "Cộng tác viên (editor)",
+    "Quản trị viên (admin)",
+    "Quản trị cấp cao (super_admin)"
+  ],
+  "preconditions": [
+    "Đã đăng nhập khu quản trị"
+  ],
+  "requirements": [
+    {
+      "id": "AD-DEST-FR-01",
+      "title": "Danh sách điểm đến",
+      "priority": "Bắt buộc",
+      "description": "Trang /admin/destinations liệt kê điểm đến còn hoạt động (chưa xóa).",
+      "rules": [
+        "Tìm kiếm theo tên/tiêu đề, lọc theo trạng thái, phân trang 20 dòng. Tìm theo từ khóa không phân biệt hoa thường và dấu tiếng Việt (\"son doong\" khớp \"Sơn Đoòng\").",
+        "Nút Sửa và nút \"Chuyển vào thùng rác\" ở mỗi dòng; nút xóa chỉ hiện với Quản trị viên trở lên.",
+        "Xóa có hộp xác nhận \"Chuyển vào thùng rác?\"; xóa là xóa mềm, khôi phục được ở Thùng rác.",
+        "Không có kết quả: \"Thử bỏ bớt bộ lọc, hoặc thêm nội dung mới.\"",
+        "Lọc theo loại hình (danh mục lấy từ API, thêm danh mục mới là có ngay trong ô lọc)."
+      ]
+    },
+    {
+      "id": "AD-DEST-FR-02",
+      "title": "Thêm và sửa điểm đến",
+      "priority": "Bắt buộc",
+      "description": "Trang /admin/destinations/new và /admin/destinations/[id]/edit dùng chung một form, chia tab Nội dung / SEO / Xuất bản.",
+      "rules": [
+        "Đường dẫn (slug) tự sinh từ tên/tiêu đề, bỏ dấu; trùng thì server tự thêm hậu tố để không trùng.",
+        "Tab SEO: Tiêu đề SEO (tối đa 70 ký tự), Mô tả SEO (tối đa 160 ký tự) kèm bản xem trước kiểu kết quả Google.",
+        "Lưu thành công: toast \"Đã lưu thay đổi\"; ô có lỗi nằm ở tab khác thì tự chuyển sang tab đó.",
+        "Ảnh bìa: tải lên JPG, PNG, WebP tối đa 8 MB hoặc chọn từ thư viện media."
+      ]
+    },
+    {
+      "id": "AD-DEST-FR-03",
+      "title": "Trạng thái và lịch xuất bản",
+      "priority": "Bắt buộc",
+      "description": "Tab Xuất bản chọn trạng thái, thời điểm xuất bản và \"Điểm đến nổi bật\".",
+      "rules": [
+        "Trạng thái: Bản nháp (chỉ trong CMS), Xuất bản (hiện trên website), Lên lịch (tự hiện khi tới Thời điểm xuất bản), Lưu trữ (ẩn khỏi website).",
+        "Chuyển sang Xuất bản mà để trống Thời điểm xuất bản thì server đặt bằng thời điểm bấm lưu.",
+        "Chọn Lên lịch mà chưa chọn thời điểm: \"Chọn thời điểm xuất bản khi đặt lịch\".",
+        "Cộng tác viên gửi trạng thái Xuất bản thì server tự hạ về Bản nháp (cần quản trị viên duyệt)."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [
+    {
+      "when": "Bỏ trống tên",
+      "text": "Vui lòng nhập tên điểm đến"
+    },
+    {
+      "when": "Tên dưới 2 ký tự",
+      "text": "Tên quá ngắn"
+    },
+    {
+      "when": "Vĩ độ sai",
+      "text": "Vĩ độ phải là số từ -90 đến 90"
+    },
+    {
+      "when": "Kinh độ sai",
+      "text": "Kinh độ phải là số từ -180 đến 180"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Cộng tác viên",
+      "access": "Xem tất cả; tạo mới; chỉ sửa nội dung do mình tạo; chọn Xuất bản sẽ bị server hạ về Bản nháp; không xóa được"
+    },
+    {
+      "role": "Quản trị viên",
+      "access": "Toàn quyền: tạo, sửa mọi nội dung, xuất bản, chuyển vào thùng rác"
+    },
+    {
+      "role": "Quản trị cấp cao",
+      "access": "Như Quản trị viên"
+    }
+  ],
+  "nonFunctional": [
+    "Chỉ vào được khi đã đăng nhập; mọi API quản trị kiểm tra token và vai trò ở server, ẩn nút ở giao diện chỉ là phụ.",
+    "Lỗi từ server hiện bằng thông báo nổi màu đỏ (toast) hoặc khung lỗi đỏ kèm nút \"Thử lại\"; thành công hiện toast trắng.",
+    "Ô bắt buộc có dấu * đỏ; lỗi hiện ngay dưới ô bằng chữ đỏ, viền ô đỏ.",
+    "Dùng được ở bề ngang điện thoại: sidebar gập vào nút \"Mở menu quản trị\"."
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/destinations",
+      "desc": "Danh sách: q, status, category, trash, page, limit (mặc định 20)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/destinations/:id",
+      "desc": "Chi tiết"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/destinations",
+      "desc": "Tạo mới (mọi vai trò)"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/destinations/:id",
+      "desc": "Sửa (editor chỉ sửa nội dung của mình)"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/destinations/:id",
+      "desc": "Xóa mềm (admin trở lên)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/destinations/:id/restore",
+      "desc": "Khôi phục (admin trở lên)"
+    }
+  ],
+  "notes": [],
+  "screens": [
+    {
+      "id": "AD-DEST-SC-01",
+      "name": "Danh sách điểm đến",
+      "route": "/admin/destinations",
+      "purpose": "Tìm, lọc và quản lý điểm đến.",
+      "elements": [
+        {
+          "label": "Tiêu đề trang và mô tả",
+          "kind": "Tiêu đề",
+          "data": "cố định",
+          "rules": ""
+        },
+        {
+          "label": "Thêm điểm đến",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Mở trang tạo mới"
+        },
+        {
+          "label": "Ô tìm kiếm",
+          "kind": "Ô nhập",
+          "data": "q",
+          "rules": "Placeholder \"Tìm theo tên điểm đến\"; không phân biệt hoa thường và dấu",
+          "required": false
+        },
+        {
+          "label": "Lọc loại hình",
+          "kind": "Ô chọn",
+          "data": "category",
+          "rules": "\"Tất cả loại hình\" + danh mục từ API",
+          "required": false
+        },
+        {
+          "label": "Lọc trạng thái",
+          "kind": "Ô chọn",
+          "data": "status",
+          "rules": "Tất cả trạng thái / Bản nháp / Xuất bản / Lên lịch / Lưu trữ",
+          "required": false
+        },
+        {
+          "label": "Cột Tên điểm đến",
+          "kind": "Cột bảng",
+          "data": "name, isFeatured",
+          "rules": "Bấm mở trang sửa"
+        },
+        {
+          "label": "Cột Loại hình",
+          "kind": "Cột bảng",
+          "data": "category.name",
+          "rules": ""
+        },
+        {
+          "label": "Cột Khu vực",
+          "kind": "Cột bảng",
+          "data": "region",
+          "rules": ""
+        },
+        {
+          "label": "Cột Trạng thái",
+          "kind": "Cột bảng",
+          "data": "status",
+          "rules": "Nhãn: Bản nháp / Xuất bản / Lên lịch / Lưu trữ"
+        },
+        {
+          "label": "Cột Ngày đăng",
+          "kind": "Cột bảng",
+          "data": "publishedAt",
+          "rules": "dd/mm/yyyy theo giờ Việt Nam; trống hiện —"
+        },
+        {
+          "label": "Cột Lượt xem",
+          "kind": "Cột bảng",
+          "data": "viewCount",
+          "rules": "Định dạng 1.234; 0 hiện —"
+        },
+        {
+          "label": "Cột thao tác",
+          "kind": "Nút biểu tượng",
+          "data": "",
+          "rules": "Sửa (mọi vai trò); Chuyển vào thùng rác (chỉ Quản trị viên trở lên)"
+        },
+        {
+          "label": "Phân trang",
+          "kind": "Điều hướng",
+          "data": "meta",
+          "rules": "20 dòng mỗi trang; \"N điểm đến\""
+        },
+        {
+          "label": "Trạng thái rỗng",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Thử bỏ bớt bộ lọc, hoặc thêm nội dung mới.\""
+        }
+      ]
+    },
+    {
+      "id": "AD-DEST-SC-02",
+      "name": "Thêm / sửa điểm đến",
+      "route": "/admin/destinations/new · /admin/destinations/[id]/edit",
+      "purpose": "Form soạn điểm đến, chia tab: Nội dung · Vị trí & tham quan · SEO · Xuất bản.",
+      "elements": [
+        {
+          "label": "Quay lại danh sách",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": ""
+        },
+        {
+          "label": "Tiêu đề trang",
+          "kind": "Tiêu đề",
+          "data": "",
+          "rules": "\"Thêm điểm đến\" khi tạo, tên bản ghi khi sửa"
+        },
+        {
+          "label": "Xem trên website",
+          "kind": "Liên kết",
+          "data": "slug",
+          "rules": "Chỉ khi sửa; mở trang công khai trong tab mới"
+        },
+        {
+          "label": "Tạo điểm đến / Lưu thay đổi",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Đổi thành \"Đang lưu\" kèm biểu tượng xoay khi đang gửi; lưu xong toast \"Đã lưu thay đổi\""
+        },
+        {
+          "label": "Thanh tab",
+          "kind": "Tab",
+          "data": "",
+          "rules": "Nội dung · Vị trí & tham quan · SEO · Xuất bản; tab có ô lỗi được tự chuyển tới khi lưu"
+        },
+        {
+          "label": "Tên điểm đến",
+          "kind": "Ô nhập",
+          "data": "name",
+          "rules": "2–100 ký tự; trống: \"Vui lòng nhập tên điểm đến\"; quá ngắn: \"Tên quá ngắn\"; quá dài: \"Tối đa N ký tự\"",
+          "required": true
+        },
+        {
+          "label": "Loại hình",
+          "kind": "Ô chọn",
+          "data": "categoryId",
+          "rules": "Danh mục cùng loại lấy từ API; mặc định \"Chưa phân loại\"",
+          "required": false
+        },
+        {
+          "label": "Mô tả ngắn",
+          "kind": "Ô nhập nhiều dòng",
+          "data": "summary",
+          "rules": "Tối đa 300 ký tự, có bộ đếm",
+          "required": false
+        },
+        {
+          "label": "Nội dung chi tiết",
+          "kind": "Trình soạn thảo",
+          "data": "contentHtml",
+          "rules": "Đoạn văn, tiêu đề, in đậm/nghiêng, danh sách, liên kết, chèn ảnh",
+          "required": false
+        },
+        {
+          "label": "Tab Vị trí › Khu vực",
+          "kind": "Ô chọn",
+          "data": "region",
+          "rules": "Placeholder \"Chưa chọn\"",
+          "required": false
+        },
+        {
+          "label": "Tab Vị trí › Địa chỉ",
+          "kind": "Ô nhập",
+          "data": "address",
+          "rules": "Tối đa 200 ký tự",
+          "required": false
+        },
+        {
+          "label": "Tab Vị trí › Vĩ độ",
+          "kind": "Ô số",
+          "data": "latitude",
+          "rules": "Placeholder 17.5878; -90 đến 90; sai \"Vĩ độ phải là số từ -90 đến 90\"; gợi ý cách lấy từ Google Maps",
+          "required": false
+        },
+        {
+          "label": "Tab Vị trí › Kinh độ",
+          "kind": "Ô số",
+          "data": "longitude",
+          "rules": "Placeholder 106.2847; -180 đến 180; sai \"Kinh độ phải là số từ -180 đến 180\"",
+          "required": false
+        },
+        {
+          "label": "Tab Vị trí › Thời điểm đẹp nhất",
+          "kind": "Ô nhập",
+          "data": "bestTime",
+          "rules": "Tối đa 50 ký tự; ví dụ \"Tháng 4 – tháng 8, hoặc Quanh năm\"",
+          "required": false
+        },
+        {
+          "label": "Tab Vị trí › Thông tin tham quan",
+          "kind": "Danh sách dòng",
+          "data": "visitInfo[] {label, value}",
+          "rules": "Tối đa 10 dòng; ô Nhãn (50) – Nội dung (200); nút thêm/xóa dòng",
+          "required": false
+        },
+        {
+          "label": "Tab Xuất bản › Điểm đến nổi bật",
+          "kind": "Ô đánh dấu",
+          "data": "isFeatured",
+          "rules": "\"Được ưu tiên hiện ở khối Điểm đến trên trang chủ.\"",
+          "required": false
+        },
+        {
+          "label": "Ảnh bìa",
+          "kind": "Ảnh / tải lên",
+          "data": "coverImageUrl",
+          "rules": "Kéo thả hoặc chọn file JPG, PNG, WebP ≤ 8 MB, hoặc chọn từ thư viện; đang tải hiện \"Đang tải ảnh lên…\"",
+          "required": false
+        },
+        {
+          "label": "Tab SEO › Tiêu đề SEO",
+          "kind": "Ô nhập",
+          "data": "seoTitle",
+          "rules": "Tối đa 70 ký tự; trống thì dùng tên/tiêu đề",
+          "required": false
+        },
+        {
+          "label": "Tab SEO › Mô tả SEO",
+          "kind": "Ô nhập nhiều dòng",
+          "data": "seoDescription",
+          "rules": "Tối đa 160 ký tự",
+          "required": false
+        },
+        {
+          "label": "Tab SEO › Xem trước Google",
+          "kind": "Khung xem trước",
+          "data": "seoTitle, seoDescription, slug",
+          "rules": "Hiện đường dẫn nguoiquangbinh.vn/…, tiêu đề, mô tả như kết quả tìm kiếm"
+        },
+        {
+          "label": "Tab Xuất bản › Trạng thái",
+          "kind": "Ô chọn",
+          "data": "status",
+          "rules": "Bản nháp — chỉ mình thấy / Xuất bản — hiện trên website / Lên lịch — tự hiện khi tới giờ / Lưu trữ — ẩn khỏi website",
+          "required": true
+        },
+        {
+          "label": "Tab Xuất bản › Thời điểm xuất bản",
+          "kind": "Ô ngày giờ",
+          "data": "publishedAt",
+          "rules": "Trống thì lấy lúc bấm Xuất bản; bắt buộc khi Lên lịch",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

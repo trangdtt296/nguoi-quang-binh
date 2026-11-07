@@ -1,0 +1,272 @@
+{
+  "code": "LEARN",
+  "name": "Góc học tập (khóa học, bài học)",
+  "version": "1.1",
+  "updatedAt": "2026-11-07",
+  "summary": "Chia sẻ kiến thức miễn phí (ngoại ngữ, lập trình…) theo khóa, mỗi khóa gồm các bài học có thể kèm video.",
+  "actors": [
+    "Khách truy cập (không cần đăng nhập)"
+  ],
+  "preconditions": [],
+  "requirements": [
+    {
+      "id": "LEARN-FR-01",
+      "title": "Danh sách khóa học",
+      "priority": "Bắt buộc",
+      "description": "Trang /goc-hoc-tap hiện các khóa, lọc theo \"Lĩnh vực\" (danh mục loại learning).",
+      "rules": [
+        "Chỉ hiện nội dung có trạng thái Xuất bản, thời điểm xuất bản đã tới và chưa bị xóa (server/src/utils/public-filters.ts).",
+        "Lĩnh vực rỗng thì hiện \"Chưa có khóa học nào trong lĩnh vực này\" và \"Các khóa mới được thêm dần. Bạn xem thử lĩnh vực khác nhé.\"",
+        "Thẻ khóa cho biết số bài và có video hay không."
+      ]
+    },
+    {
+      "id": "LEARN-FR-02",
+      "title": "Trang khóa học",
+      "priority": "Bắt buộc",
+      "description": "/goc-hoc-tap/[courseSlug] hiện giới thiệu, khối \"Học thế nào\" (\"Miễn phí, không cần đăng ký\") và \"Nội dung khóa học\" là danh sách bài theo thứ tự.",
+      "rules": [
+        "Khóa chưa có bài đã xuất bản: \"Khóa này chưa có bài nào\" – \"Bài học đang được soạn, bạn quay lại sau nhé.\"",
+        "Đường dẫn (slug) không tồn tại hoặc nội dung chưa xuất bản thì hiện trang 404 và tiêu đề tab báo không tìm thấy."
+      ]
+    },
+    {
+      "id": "LEARN-FR-03",
+      "title": "Trang bài học",
+      "priority": "Bắt buộc",
+      "description": "/goc-hoc-tap/[courseSlug]/[lessonSlug] hiện nội dung bài, video nhúng (YouTube/Vimeo) nếu có, thời lượng.",
+      "rules": [
+        "Điều hướng \"Bài trước\" / \"Bài sau\" theo thứ tự bài trong khóa (aria-label \"Điều hướng bài học\"); bài đầu không có Bài trước, bài cuối không có Bài sau.",
+        "Bài không thuộc khóa trong URL thì 404."
+      ]
+    }
+  ],
+  "fields": [],
+  "messages": [],
+  "permissions": [
+    {
+      "role": "Khách truy cập",
+      "access": "Xem toàn bộ, không cần tài khoản"
+    }
+  ],
+  "nonFunctional": [
+    "Video nhúng bằng iframe có allowFullScreen; trang vẫn đọc được khi video không tải.",
+    "Trang dựng phía server (Next.js), nội dung đọc được khi tắt JavaScript.",
+    "Hiển thị tốt ở bề ngang điện thoại 360px, không cuộn ngang.",
+    "Ảnh có văn bản thay thế (alt); ảnh thiếu thì hiện khung giữ chỗ cùng tỉ lệ.",
+    "Mọi trang có breadcrumb và thẻ tiêu đề riêng."
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/courses",
+      "desc": "Danh sách khóa, kèm cờ có video"
+    },
+    {
+      "method": "GET",
+      "path": "/courses/:courseSlug",
+      "desc": "Khóa và danh sách bài"
+    },
+    {
+      "method": "GET",
+      "path": "/courses/:courseSlug/:lessonSlug",
+      "desc": "Bài học, bài trước/sau"
+    }
+  ],
+  "notes": [],
+  "screens": [
+    {
+      "id": "LEARN-SC-01",
+      "name": "Danh sách khóa học",
+      "route": "/goc-hoc-tap",
+      "purpose": "Các khóa học miễn phí.",
+      "elements": [
+        {
+          "label": "Breadcrumb",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Trang chủ › Khóa học; mục cuối là trang hiện tại, không bấm được"
+        },
+        {
+          "label": "Tiêu đề trang và lời dẫn",
+          "kind": "Tiêu đề",
+          "data": "cố định trong code",
+          "rules": "Thẻ title của tab trình duyệt trùng tiêu đề trang"
+        },
+        {
+          "label": "Lĩnh vực",
+          "kind": "Ô chọn",
+          "data": "category (URL)",
+          "rules": "Mục đầu \"Tất cả\"; danh mục loại learning; đổi là áp dụng ngay và về trang 1",
+          "required": false
+        },
+        {
+          "label": "Xóa bộ lọc",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Chỉ hiện khi đang có bộ lọc hoặc từ khóa; bấm là bỏ hết và về trang 1"
+        },
+        {
+          "label": "Số kết quả",
+          "kind": "Chữ phụ",
+          "data": "meta.total",
+          "rules": "\"Tìm thấy N <đơn vị>\" (ví dụ \"Tìm thấy 12 điểm đến\"); số dạng 1.234; aria-live để trình đọc màn hình báo khi đổi bộ lọc"
+        },
+        {
+          "label": "Lưới thẻ",
+          "kind": "Danh sách",
+          "data": "GET danh sách",
+          "rules": "3 cột màn hình rộng, 2 cột máy tính bảng, 1 cột điện thoại; mỗi thẻ gồm các trường bên dưới"
+        },
+        {
+          "label": "Thẻ › Ảnh bìa",
+          "kind": "Ảnh",
+          "data": "coverImageUrl",
+          "rules": "alt \"Ảnh <tên khóa>\"; thiếu ảnh thì hiện khung giữ chỗ cùng tỉ lệ"
+        },
+        {
+          "label": "Thẻ › Nhãn danh mục",
+          "kind": "Nhãn",
+          "data": "category.name",
+          "rules": "Chỉ hiện khi có danh mục"
+        },
+        {
+          "label": "Thẻ › Tên khóa học",
+          "kind": "Tiêu đề",
+          "data": "title",
+          "rules": "Bấm mở trang khóa học"
+        },
+        {
+          "label": "Thẻ › Giới thiệu",
+          "kind": "Chữ",
+          "data": "description",
+          "rules": "Tối đa 3 dòng"
+        },
+        {
+          "label": "Thẻ › Số bài · Có video",
+          "kind": "Chữ phụ",
+          "data": "lessonCount, hasVideo",
+          "rules": "\"N bài\"; có ít nhất một bài có video thì thêm \"có video\""
+        },
+        {
+          "label": "Trạng thái rỗng",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Chưa có khóa học nào trong lĩnh vực này\" – \"Các khóa mới được thêm dần. Bạn xem thử lĩnh vực khác nhé.\""
+        },
+        {
+          "label": "Đang tải",
+          "kind": "Khung chờ",
+          "data": "",
+          "rules": "Khung xám giữ chỗ cùng bố cục lưới"
+        },
+        {
+          "label": "Phân trang",
+          "kind": "Điều hướng",
+          "data": "meta.page, meta.totalPages",
+          "rules": "Ẩn khi chỉ có 1 trang; nút trang trước/sau và số trang; giữ nguyên bộ lọc trên URL"
+        }
+      ]
+    },
+    {
+      "id": "LEARN-SC-02",
+      "name": "Trang khóa học",
+      "route": "/goc-hoc-tap/[courseSlug]",
+      "purpose": "Giới thiệu khóa và danh sách bài.",
+      "elements": [
+        {
+          "label": "Breadcrumb",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Trang chủ › Góc học tập › <tên khóa>; mục cuối là trang hiện tại, không bấm được"
+        },
+        {
+          "label": "Nhãn danh mục",
+          "kind": "Nhãn",
+          "data": "category.name",
+          "rules": "Chỉ hiện khi có danh mục"
+        },
+        {
+          "label": "Tên khóa học",
+          "kind": "Tiêu đề H1",
+          "data": "title",
+          "rules": ""
+        },
+        {
+          "label": "Giới thiệu",
+          "kind": "Chữ dẫn",
+          "data": "description",
+          "rules": ""
+        },
+        {
+          "label": "Ảnh bìa",
+          "kind": "Ảnh",
+          "data": "coverImageUrl",
+          "rules": "alt \"Ảnh <tên khóa>\"; thiếu ảnh thì hiện khung giữ chỗ cùng tỉ lệ"
+        },
+        {
+          "label": "Học thế nào",
+          "kind": "Khối chữ",
+          "data": "cố định",
+          "rules": "\"Miễn phí, không cần đăng ký\"…"
+        },
+        {
+          "label": "Nội dung khóa học",
+          "kind": "Danh sách có thứ tự",
+          "data": "lessons[] theo lessonOrder",
+          "rules": "Mỗi dòng: số thứ tự, tiêu đề bài, thời lượng (phút), biểu tượng video nếu có; bấm mở bài"
+        },
+        {
+          "label": "Trạng thái rỗng",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Khóa này chưa có bài nào\" – \"Bài học đang được soạn, bạn quay lại sau nhé.\""
+        }
+      ]
+    },
+    {
+      "id": "LEARN-SC-03",
+      "name": "Trang bài học",
+      "route": "/goc-hoc-tap/[courseSlug]/[lessonSlug]",
+      "purpose": "Nội dung một bài học.",
+      "elements": [
+        {
+          "label": "Breadcrumb",
+          "kind": "Liên kết",
+          "data": "",
+          "rules": "Trang chủ › Góc học tập › <tên khóa> › <tiêu đề bài>; mục cuối là trang hiện tại, không bấm được"
+        },
+        {
+          "label": "Tiêu đề bài",
+          "kind": "Tiêu đề H1",
+          "data": "title",
+          "rules": ""
+        },
+        {
+          "label": "Thời lượng",
+          "kind": "Chữ phụ",
+          "data": "durationMinutes",
+          "rules": "\"N phút\"; ẩn khi trống"
+        },
+        {
+          "label": "Video",
+          "kind": "Khung nhúng",
+          "data": "videoUrl",
+          "rules": "YouTube/Vimeo, tỉ lệ 16:9, cho phép toàn màn hình; ẩn khi không có"
+        },
+        {
+          "label": "Nội dung bài",
+          "kind": "Văn bản",
+          "data": "contentHtml",
+          "rules": ""
+        },
+        {
+          "label": "Bài trước / Bài sau",
+          "kind": "Liên kết",
+          "data": "prev, next",
+          "rules": "aria-label \"Điều hướng bài học\"; bài đầu không có Bài trước, bài cuối không có Bài sau"
+        }
+      ]
+    }
+  ]
+}

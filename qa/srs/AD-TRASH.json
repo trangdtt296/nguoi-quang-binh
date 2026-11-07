@@ -1,0 +1,113 @@
+{
+  "code": "AD-TRASH",
+  "name": "Quản trị — Thùng rác và khôi phục",
+  "version": "1.1",
+  "updatedAt": "2026-11-07",
+  "summary": "Nơi chứa nội dung đã xóa mềm; khôi phục là trở lại đúng trạng thái trước khi xóa.",
+  "actors": [
+    "Cộng tác viên (editor)",
+    "Quản trị viên (admin)",
+    "Quản trị cấp cao (super_admin)"
+  ],
+  "preconditions": [
+    "Đã đăng nhập khu quản trị"
+  ],
+  "requirements": [
+    {
+      "id": "AD-TRASH-FR-01",
+      "title": "Xem thùng rác theo loại",
+      "priority": "Bắt buộc",
+      "description": "Tab: Bài viết, Điểm đến, Ẩm thực, Sự kiện, Khóa học, Album ảnh; mỗi tab tối đa 50 mục gần nhất.",
+      "rules": [
+        "Trống: \"Nội dung bị xóa sẽ xuất hiện ở đây.\""
+      ]
+    },
+    {
+      "id": "AD-TRASH-FR-02",
+      "title": "Khôi phục",
+      "priority": "Bắt buộc",
+      "description": "Nút khôi phục ở mỗi dòng; thành công: \"Đã khôi phục …\" và mục biến khỏi thùng rác.",
+      "rules": []
+    }
+  ],
+  "fields": [],
+  "messages": [],
+  "permissions": [
+    {
+      "role": "Cộng tác viên",
+      "access": "Không thấy mục Thùng rác"
+    },
+    {
+      "role": "Quản trị viên trở lên",
+      "access": "Xem, khôi phục"
+    }
+  ],
+  "nonFunctional": [
+    "Chỉ vào được khi đã đăng nhập; mọi API quản trị kiểm tra token và vai trò ở server, ẩn nút ở giao diện chỉ là phụ.",
+    "Lỗi từ server hiện bằng thông báo nổi màu đỏ (toast) hoặc khung lỗi đỏ kèm nút \"Thử lại\"; thành công hiện toast trắng.",
+    "Ô bắt buộc có dấu * đỏ; lỗi hiện ngay dưới ô bằng chữ đỏ, viền ô đỏ.",
+    "Dùng được ở bề ngang điện thoại: sidebar gập vào nút \"Mở menu quản trị\"."
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/:resource?trash=true",
+      "desc": "Danh sách đã xóa"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/:resource/:id/restore",
+      "desc": "Khôi phục (admin)"
+    }
+  ],
+  "notes": [
+    "Chưa có xóa vĩnh viễn hay tự dọn sau N ngày.",
+    "Banner, danh mục và tài khoản bị xóa không xem được ở Thùng rác."
+  ],
+  "screens": [
+    {
+      "id": "AD-TRASH-SC-01",
+      "name": "Thùng rác",
+      "route": "/admin/trash",
+      "purpose": "Khôi phục nội dung đã xóa.",
+      "elements": [
+        {
+          "label": "Mô tả",
+          "kind": "Chữ phụ",
+          "data": "cố định",
+          "rules": "\"Nội dung đã xóa vẫn nằm trong database, chỉ bị ẩn khỏi website. Khôi phục là nó trở lại đúng trạng thái trước khi xóa.\""
+        },
+        {
+          "label": "Tab loại nội dung",
+          "kind": "Tab",
+          "data": "",
+          "rules": "Bài viết · Điểm đến · Ẩm thực · Sự kiện · Khóa học · Album ảnh"
+        },
+        {
+          "label": "Dòng › Tên / tiêu đề",
+          "kind": "Chữ",
+          "data": "title hoặc name",
+          "rules": ""
+        },
+        {
+          "label": "Dòng › Ngày xóa",
+          "kind": "Chữ phụ",
+          "data": "deletedAt",
+          "rules": "dd/mm/yyyy; trống hiện —"
+        },
+        {
+          "label": "Dòng › Khôi phục",
+          "kind": "Nút",
+          "data": "",
+          "rules": "Thành công: \"Đã khôi phục …\""
+        },
+        {
+          "label": "Trạng thái rỗng",
+          "kind": "Thông báo",
+          "data": "",
+          "rules": "\"Nội dung bị xóa sẽ xuất hiện ở đây.\""
+        }
+      ]
+    }
+  ]
+}

@@ -89,12 +89,13 @@ export default function CategoriesPage() {
     });
   };
 
-  const addButton = (
+  // Chỉ Quản trị viên trở lên được thêm, sửa, xóa danh mục (server cũng chặn).
+  const addButton = isAdmin ? (
     <AdminButton onClick={() => setDialog({ category: null })}>
       <Plus size={16} aria-hidden="true" />
       Thêm danh mục
     </AdminButton>
-  );
+  ) : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -144,13 +145,15 @@ export default function CategoriesPage() {
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex justify-end gap-1">
-                          <IconButton
-                            label={`Sửa ${item.name}`}
-                            title="Sửa danh mục"
-                            onClick={() => setDialog({ category: item })}
-                          >
-                            <Pencil size={15} aria-hidden="true" />
-                          </IconButton>
+                          {isAdmin ? (
+                            <IconButton
+                              label={`Sửa ${item.name}`}
+                              title="Sửa danh mục"
+                              onClick={() => setDialog({ category: item })}
+                            >
+                              <Pencil size={15} aria-hidden="true" />
+                            </IconButton>
+                          ) : null}
                           {isAdmin ? (
                             <IconButton
                               label={`Xóa ${item.name}`}

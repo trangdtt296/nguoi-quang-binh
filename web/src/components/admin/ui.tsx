@@ -133,11 +133,11 @@ export function Field({
   return (
     <div>
       <label htmlFor={htmlFor} className="mb-1.5 block text-[14px] font-semibold">
-        {label} {required ? <span className="text-muted">*</span> : null}
+        {label} {required ? <span className="text-danger">*</span> : null}
       </label>
       {children}
       {error ? (
-        <p id={`${htmlFor}-error`} className="mt-1.5 text-[13.5px] font-medium text-ink">
+        <p id={`${htmlFor}-error`} className="mt-1.5 text-[13.5px] font-medium text-danger">
           {error}
         </p>
       ) : hint ? (
@@ -148,10 +148,10 @@ export function Field({
 }
 
 export const inputClass =
-  "min-h-11 w-full rounded-[8px] border border-line bg-surface px-3.5 text-[15px] outline-none transition-colors focus:border-ink disabled:opacity-60";
+  "min-h-11 w-full rounded-[8px] border border-line bg-surface px-3.5 text-[15px] outline-none transition-colors focus:border-ink disabled:opacity-60 aria-[invalid=true]:border-danger";
 
 export const textareaClass =
-  "w-full rounded-[8px] border border-line bg-surface px-3.5 py-2.5 text-[15px] leading-relaxed outline-none transition-colors focus:border-ink";
+  "w-full rounded-[8px] border border-line bg-surface px-3.5 py-2.5 text-[15px] leading-relaxed outline-none transition-colors focus:border-ink aria-[invalid=true]:border-danger";
 
 /** Ô tích kèm tiêu đề và lời giải thích, dạng thẻ. */
 export function CheckboxCard({
@@ -376,7 +376,10 @@ export function Toast({
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-6 right-6 z-[60] flex max-w-[400px] items-start gap-3 rounded-[10px] border border-line bg-surface px-4 py-3.5 shadow-[0_12px_32px_rgba(13,17,20,0.16)]"
+      className={clsx(
+        "fixed bottom-6 right-6 z-[60] flex max-w-[400px] items-start gap-3 rounded-[10px] border px-4 py-3.5 shadow-[0_12px_32px_rgba(13,17,20,0.16)]",
+        kind === "error" ? "border-danger-200 bg-danger-50 text-danger" : "border-line bg-surface",
+      )}
     >
       {kind === "success" ? (
         <CheckCircle2 size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -539,6 +542,8 @@ export function ConfirmDialog({
   description,
   confirmLabel = "Xác nhận",
   loading = false,
+  confirmDisabled = false,
+  children,
   onConfirm,
   onCancel,
 }: {
@@ -547,6 +552,10 @@ export function ConfirmDialog({
   description: string;
   confirmLabel?: string;
   loading?: boolean;
+  /** Khóa nút xác nhận, ví dụ khi đang kiểm tra thêm thông tin trước khi cho xóa. */
+  confirmDisabled?: boolean;
+  /** Nội dung thêm dưới phần mô tả (danh sách ảnh hưởng, cảnh báo). */
+  children?: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -558,11 +567,12 @@ export function ConfirmDialog({
         {title}
       </h2>
       <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{description}</p>
+      {children ? <div className="mt-4">{children}</div> : null}
       <div className="mt-7 flex justify-end gap-3">
         <AdminButton variant="ghost" onClick={onCancel} disabled={loading}>
           Hủy
         </AdminButton>
-        <AdminButton variant="danger" onClick={onConfirm} loading={loading}>
+        <AdminButton variant="danger" onClick={onConfirm} loading={loading} disabled={confirmDisabled}>
           {confirmLabel}
         </AdminButton>
       </div>
@@ -605,7 +615,7 @@ export function AdminEmpty({
 
 export function AdminError({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="rounded-[12px] border border-line bg-surface-alt px-6 py-12 text-center">
+    <div role="alert" className="rounded-[12px] border border-danger-200 bg-danger-50 px-6 py-12 text-center text-danger">
       <AlertCircle size={24} className="mx-auto" aria-hidden="true" />
       <p className="mx-auto mt-3 max-w-[52ch] text-[15px] leading-relaxed">{message}</p>
       {onRetry ? (

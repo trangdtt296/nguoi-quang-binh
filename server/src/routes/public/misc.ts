@@ -19,7 +19,7 @@ miscRouter.get("/foods", async (req, res, next) => {
     const where = {
       ...publicWhere(),
       ...(category ? { category: { slug: category } } : {}),
-      ...(searchOn(["name", "summary"], q) ?? {}),
+      ...((await searchOn("food", ["name", "summary"], q)) ?? {}),
     };
 
     const [items, total] = await Promise.all([
@@ -243,14 +243,21 @@ miscRouter.get("/search", async (req, res, next) => {
     }
 
     const take = 5;
+    // Tìm id không dấu trước, rồi lọc nội dung đang hiện công khai bằng Prisma.
+    const [destinationIds, articleIds, foodIds, courseIds] = await Promise.all([
+      searchOn("destination", ["name", "summary"], q),
+      searchOn("article", ["title", "excerpt"], q),
+      searchOn("food", ["name", "summary"], q),
+      searchOn("learningCourse", ["title", "description"], q),
+    ]);
     const [destinations, articles, foods, courses] = await Promise.all([
       prisma.destination.findMany({
-        where: { ...publicWhere(), ...searchOn(["name", "summary"], q) },
+        where: { ...publicWhere(), ...destinationIds },
         select: { id: true, name: true, slug: true, summary: true, coverImageUrl: true },
         take,
       }),
       prisma.article.findMany({
-        where: { ...publicWhere(), ...searchOn(["title", "excerpt"], q) },
+        where: { ...publicWhere(), ...articleIds },
         select: {
           id: true,
           title: true,
@@ -262,17 +269,16 @@ miscRouter.get("/search", async (req, res, next) => {
         take,
       }),
       prisma.food.findMany({
-        where: { ...publicWhere(), ...searchOn(["name", "summary"], q) },
+        where: { ...publicWhere(), ...foodIds },
         select: { id: true, name: true, slug: true, summary: true, coverImageUrl: true },
         take,
       }),
       prisma.learningCourse.findMany({
-        where: { ...publicWhere(), ...searchOn(["title", "description"], q) },
+        where: { ...publicWhere(), ...courseIds },
         select: { id: true, title: true, slug: true, description: true },
         take,
       }),
     ]);
-
     sendData(
       res,
       serialize({
